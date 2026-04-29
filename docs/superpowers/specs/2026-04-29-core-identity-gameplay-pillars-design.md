@@ -235,16 +235,40 @@ Important source constraints from the mapping pass:
 5. Do not expand the current talent rows by brute force and call it an ARPG tree.
 6. Do not treat operator names and lore as a substitute for mechanical class identity.
 
-## Open Questions
+## Resolved First-Slice Constraints
 
-1. How many launch operators should the first playable slice support?
-2. Should subclass branches unlock per operator, per station sector, or by keystone mission milestone?
-3. What exact resources form the first station economy?
-4. What is the first mission biome/site type?
-5. Should all weapons support both manual and automatic behavior, or should those be distinct weapon families?
-6. How large should a first proof-of-concept mission map be in cells/chunks?
-7. How harsh should operator wounds and recovery be in the default mode?
-8. Should deployable capsules require a launch holdout, a noise burst, a delayed pickup, or all three?
+1. The first playable slice only needs one operator.
+   The long-term vision is that the player selects an initial operator/class, then unlocks the ability to try others through gameplay.
+
+2. Subclasses are unique per operator.
+   They should not be shared class labels. A subclass should be a decisive branch in that operator's permanent passive tree.
+
+3. The first station economy should use multiple resources.
+   Resources should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
+
+4. The tutorial mission is the initial station-clearing environment.
+   The first post-tutorial mission should push through another, more dangerous part of the station toward a docked starfighter. Recovering or securing that starfighter should become the narrative/mechanical bridge to random mission options going forward.
+
+5. Manual and automatic weapons should be distinct families.
+   Players should be able to equip two weapons, and the chosen pair should strongly inform build identity.
+
+6. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
+   This is a scope control for the PoC, not a reversal of the long-term goal for larger sector-based mission sites.
+
+7. Default operator injury should temporarily bench an operator for one to three runs.
+   There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
+
+8. Deployable capsules should require a real commitment.
+   They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
+
+## Remaining Open Questions
+
+1. What is the first operator's identity, weapon affinity, and passive-tree theme?
+2. What are the first two weapon families, and which one is manual versus automatic?
+3. What resources exist in the first station economy, and which systems consume each one?
+4. What exactly happens in the post-tutorial starfighter mission?
+5. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
+6. How large should deployable capsule capacity be relative to normal inventory?
 
 ## Next Recommended Design Slice
 
@@ -252,10 +276,11 @@ Design the first playable vertical slice:
 
 1. One station starter sector.
 2. One operator.
-3. Two weapon chassis.
+3. Two equipped weapon families, one manual and one automatic.
 4. One temporary run-mod family.
-5. One mission site type.
+5. One station-based proof-of-concept mission map about the size of a current Shattered map.
 6. One alert/swarm escalation model.
 7. One fixed capsule station and one extraction point.
+8. One default injury/recovery rule.
 
 This should be small enough to implement in the Shattered-derived codebase while proving that Failstate 0 is its own game.
