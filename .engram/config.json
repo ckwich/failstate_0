@@ -1,0 +1,242 @@
+{
+  "project_name": "Failstate_0",
+  "max_file_size_kb": 300,
+  "planning_paths": [],
+  "domains": {
+    "build_identity": {
+      "file_globs": [
+        "settings.gradle",
+        "build.gradle",
+        "gradle.properties",
+        "android/build.gradle",
+        "core/build.gradle",
+        "desktop/build.gradle",
+        "ios/build.gradle",
+        "services/build.gradle",
+        "services/news/debugNews/build.gradle",
+        "services/news/shatteredNews/build.gradle",
+        "services/updates/debugUpdates/build.gradle",
+        "services/updates/githubUpdates/build.gradle",
+        "README.md",
+        "LICENSE.txt",
+        "docs/recommended-changes.md",
+        "docs/sci-fi-overhaul-technical-map.md"
+      ],
+      "questions": [
+        "How is the app/package/version identity defined across platforms?",
+        "Which upstream fork guidance affects Failstate 0 identity and licensing?",
+        "Which build/service surfaces still point at Shattered Pixel Dungeon?",
+        "What must change so saves and app identity are intentionally incompatible?"
+      ]
+    },
+    "core_runtime_save": {
+      "file_globs": [
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ShatteredPixelDungeon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Dungeon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/GamesInProgress.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Badges.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Statistics.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Rankings.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/QuickSlot.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/messages/Languages.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/messages/Messages.java"
+      ],
+      "questions": [
+        "How does game bootstrap, save/load, version compatibility, and run metadata work?",
+        "Which save and meta-progression contracts become incompatible for Failstate 0?",
+        "Where are class identity, generator state, journal state, statistics, badges, and quickslots persisted?",
+        "What should a developer watch out for when renaming package/app identity?"
+      ]
+    },
+    "hero_progression": {
+      "file_globs": [
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/Hero.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/Belongings.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/HeroAction.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/HeroClass.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/HeroSubClass.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/Talent.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/abilities/ArmorAbility.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/abilities/*/*.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/spells/ClericSpell.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/spells/TargetedClericSpell.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/spells/InventoryClericSpell.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/TengusMask.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/KingsCrown.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/armor/ClassArmor.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/HeroIcon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/TalentsPane.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/TalentButton.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/TalentIcon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndChooseAbility.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndChooseSubclass.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndInfoArmorAbility.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndInfoSubclass.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndInfoTalent.java"
+      ],
+      "questions": [
+        "How are hero classes, subclasses, starter kits, talents, spells, and armor abilities wired?",
+        "Which systems assume the current fantasy classes and subclass count?",
+        "How do boss reward items unlock subclass and armor ability tiers?",
+        "What must change for sci-fi classes, expanded leveling, and a larger talent tree?"
+      ]
+    },
+    "items_loot_crafting": {
+      "file_globs": [
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Item.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/EquipableItem.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Heap.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Generator.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Recipe.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/KindOfWeapon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Gold.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/bags/Bag.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/armor/Armor.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/armor/ClassArmor.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/Weapon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/melee/MeleeWeapon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/missiles/MissileWeapon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/rings/Ring.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/artifacts/Artifact.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/wands/Wand.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/potions/Potion.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/scrolls/Scroll.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/potions/exotic/ExoticPotion.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/scrolls/exotic/ExoticScroll.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/remains/RemainsItem.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/AlchemyScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/QuickRecipe.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/QuickSlotButton.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ItemSlot.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndBag.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndBlacksmith.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndEnergizeItem.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndTradeItem.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/ShopRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/quest/BlacksmithRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/npcs/Shopkeeper.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/npcs/Blacksmith.java"
+      ],
+      "questions": [
+        "How are item taxonomy, equipment slots, loot generation, shops, crafting, salvage, and rewards wired?",
+        "Which static arrays, category enums, and save contracts control drops and item identity?",
+        "Where do alchemy, blacksmithing, energizing, and recipe guide flows connect?",
+        "What must change for gear systems and rich sci-fi crafting?"
+      ]
+    },
+    "world_mobs_levels": {
+      "file_globs": [
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/Actor.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/Char.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Mob.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/MobSpawner.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/DemonSpawner.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/journal/Bestiary.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Level.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/PrisonLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/CavesLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/CityLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/HallsLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/LastLevel.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/features/LevelTransition.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/Builder.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/RegularBuilder.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/Room.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/standard/StandardRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/SpecialRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/secret/SecretRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/connection/ConnectionRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/quest/BlacksmithRoom.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/traps/Trap.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/traps/SummoningTrap.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/traps/FlockTrap.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/blobs/Blob.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/plants/Plant.java"
+      ],
+      "questions": [
+        "How are actors, levels, rooms, traps, plants, regions, mobs, bosses, spawn rotations, and bestiary state wired?",
+        "Which depth/region assumptions must change for Failstate 0?",
+        "Where should swarm spawn mechanics plug into the existing actor/level/mob systems?",
+        "What should a developer watch out for when replacing fantasy enemies and regions?"
+      ]
+    },
+    "ui_meta_assets": {
+      "file_globs": [
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Assets.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/GameScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/StartScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/HeroSelectScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/JournalScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/AboutScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/BadgesScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/RankingsScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/SupporterScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/HeroSprite.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/MobSprite.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/ItemSprite.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/ItemSpriteSheet.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/CharSprite.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/Icons.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/HeroIcon.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/journal/Journal.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/journal/Catalog.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/journal/Document.java",
+        "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/journal/Bestiary.java",
+        "core/src/main/assets/messages/actors/actors.properties",
+        "core/src/main/assets/messages/items/items.properties",
+        "core/src/main/assets/messages/journal/journal.properties",
+        "core/src/main/assets/messages/levels/levels.properties",
+        "core/src/main/assets/messages/misc/misc.properties",
+        "core/src/main/assets/messages/plants/plants.properties",
+        "core/src/main/assets/messages/scenes/scenes.properties",
+        "core/src/main/assets/messages/ui/ui.properties",
+        "core/src/main/assets/messages/windows/windows.properties"
+      ],
+      "questions": [
+        "How are UI, sprites, message keys, journal/catalog/bestiary, badges, and player-facing text wired?",
+        "Which Shattered/Pixel Dungeon identity and fantasy text remains visible?",
+        "How do sprite sheets and asset constants connect to classes, items, mobs, and UI?",
+        "What must change for Failstate 0 visual identity and asset overhaul?"
+      ]
+    },
+    "platform_services": {
+      "file_globs": [
+        "android/src/main/AndroidManifest.xml",
+        "android/src/main/java/com/shatteredpixel/shatteredpixeldungeon/android/AndroidLauncher.java",
+        "android/src/main/java/com/shatteredpixel/shatteredpixeldungeon/android/AndroidPlatformSupport.java",
+        "android/src/main/java/com/shatteredpixel/shatteredpixeldungeon/android/AndroidBackupHandler.java",
+        "desktop/src/main/java/com/shatteredpixel/shatteredpixeldungeon/desktop/DesktopLauncher.java",
+        "desktop/src/main/java/com/shatteredpixel/shatteredpixeldungeon/desktop/DesktopLaunchValidator.java",
+        "desktop/src/main/java/com/shatteredpixel/shatteredpixeldungeon/desktop/DesktopPlatformSupport.java",
+        "ios/robovm.xml",
+        "ios/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ios/IOSLauncher.java",
+        "ios/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ios/IOSPlatformSupport.java",
+        "ios/assets/Assets.xcassets/AppIcon.appiconset/Contents.json",
+        "ios/assets/Assets.xcassets/Banner.imageset/Contents.json",
+        "ios/assets/Assets.xcassets/BannerWide.imageset/Contents.json",
+        "services/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/news/NewsService.java",
+        "services/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/updates/UpdateService.java",
+        "services/news/shatteredNews/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/news/ShatteredNews.java",
+        "services/news/shatteredNews/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/news/NewsImpl.java",
+        "services/updates/githubUpdates/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/updates/GitHubUpdates.java",
+        "services/updates/githubUpdates/src/main/java/com/shatteredpixel/shatteredpixeldungeon/services/updates/UpdateImpl.java",
+        "SPD-classes/src/main/java/com/watabou/noosa/Game.java",
+        "SPD-classes/src/main/java/com/watabou/utils/FileUtils.java",
+        "SPD-classes/src/main/java/com/watabou/utils/Bundle.java",
+        "SPD-classes/src/main/java/com/watabou/utils/Reflection.java",
+        "SPD-classes/src/main/java/com/watabou/utils/GameSettings.java",
+        "SPD-classes/src/main/java/com/watabou/utils/PlatformSupport.java"
+      ],
+      "questions": [
+        "How do platform launchers, services, and shared utility classes support the game?",
+        "Which platform-specific identity, icons, permissions, service hooks, and packaging surfaces must change?",
+        "Which service modules should be disabled, replaced, or preserved for Failstate 0?",
+        "What should a developer watch out for across Android, desktop, and iOS?"
+      ]
+    }
+  }
+}
