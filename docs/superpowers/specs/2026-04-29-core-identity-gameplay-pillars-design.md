@@ -1,0 +1,261 @@
+# Failstate 0 Core Identity And Gameplay Pillars
+
+Date: 2026-04-29
+Status: Approved design direction
+Scope: Design only. No implementation changes.
+
+## Summary
+
+Failstate 0 is a turn-based extraction roguelike prequel to Failstate. It uses the Shattered Pixel Dungeon codebase as a starting point, but its identity is extraction-first and buildcraft-rich rather than a fantasy dungeon descent.
+
+The player selects a named operator/class, chooses a base-built gear loadout, deploys into a large sector-based hostile site, searches under turn pressure, mutates weapons with temporary run mods, banks limited loot through risky capsules, and decides when to extract before the alert/swarm state overtakes the mission.
+
+The game should teach the world and systems that lead into the larger Failstate project, but the primary appeal is the gameplay loop: looting, pressure, build evolution, tactical positioning, and the greed/fear decision of whether to keep pushing.
+
+## Core Pillars
+
+1. Extraction pressure is the center.
+   Every mission should repeatedly ask whether the player should keep searching, detour for a reward, bank loot, or leave.
+
+2. Turns make looting dangerous.
+   Searching lockers, cutting crates, scanning desks, revealing items, installing run mods, reloading, hacking, launching capsules, and placing defenses all consume turn ticks.
+
+3. Build identity has three layers.
+   Operators define the tactical bias, permanent gear crafting defines the build lane, and temporary run mods create the current run's chaos.
+
+4. The station is the long-term character sheet.
+   The abandoned space station supplies base building, unlocks, crafting, resource sinks, keystone projects, and narrative context.
+
+5. Combat is turn-based tactical survivor combat.
+   Failstate 0 should lean into ranged combat, manual and automatic weapon behavior, cooldowns, reloads, line-of-fire, deployables, turrets, temporary walls, mines, decoys, and swarm control.
+
+6. Narrative supports mechanics.
+   Operators and station sectors can have backstory, logs, and short assessment dialogue, but the design should avoid turning the game into a lore delivery vehicle before the loop is excellent.
+
+## Design Spine
+
+```mermaid
+flowchart TD
+    Station["Abandoned Space Station"] --> Loadout["Choose Operator And Loadout"]
+    Loadout --> Mission["Deploy To Sector-Based Mission Site"]
+    Mission --> Search["Search Lootable Objects"]
+    Search --> Pressure["Alert And Swarm Escalation"]
+    Search --> Mods["Temporary Weapon Mod Mutations"]
+    Search --> Loot["Unsecured Loot"]
+    Loot --> Capsule["Optional Capsule Banking"]
+    Loot --> Extract["Extract"]
+    Capsule --> Station
+    Extract --> Station
+    Pressure --> Combat["Tactical Survivor Combat"]
+    Combat --> Search
+    Station --> Projects["Base Projects And Keystone Unlocks"]
+    Projects --> MissionPool["Expanded Mission Pool"]
+    MissionPool --> Mission
+```
+
+## Standard Run Loop
+
+A run begins at the station:
+
+1. Pick a named operator/class.
+2. Choose a gear loadout from available crafted and discovered equipment.
+3. Select a mission site or operation type.
+4. Deploy into a large sector-based map.
+5. Explore the critical route and optional branches.
+6. Spend turns to search, reveal loot, fight, reload, hack, craft, install temporary mods, and place defenses.
+7. Manage the alert/swarm meter.
+8. Bank select loot through fixed or deployable capsules when worth the risk.
+9. Extract with the remaining loot, or fail and lose unsecured mission gains.
+10. Return to the station to spend resources, advance projects, craft gear, and unlock new options.
+
+The run should not feel like a straight 25-floor descent. It should feel like one operation site with sectors, objectives, branches, pressure, and extraction choices.
+
+## Station And Base Progression
+
+The base is a small abandoned space station. The tutorial can start with clearing the first station sector, restoring essential systems, and establishing the station as home.
+
+The station is both the meta-progression board and the long-term fiction anchor. Repaired sectors can include command, fabrication, armory, medbay, comms, hangar, research, containment, reactor, habitation, hydroponics, and black-box archive.
+
+Base projects come in three categories:
+
+1. Basic projects
+   Spend extracted resources to restore services, unlock crafting options, improve station functions, or add modest power.
+
+2. Timed projects
+   Spend resources and complete after a number of run attempts, so the station feels active while the player keeps operating.
+
+3. Keystone projects
+   Reveal special missions, objectives, resources, or operation types. Completing the keystone objective permanently expands the mission pool, crafting economy, enemy ecology, operator/loadout options, or station capabilities.
+
+Not every station upgrade should require hand-authored special content. Keystone projects are the exception used for major progression gates.
+
+Short station assessment logs or dialogue snippets should appear when clearing or restoring sectors. These should be compact, flavorful, and tied to mechanical needs or unlocks.
+
+## Operators And Class Structure
+
+Operators replace generic fantasy classes. Each operator is a named character/archetype with a lightweight backstory, a strong tactical identity, a primary progression tree, and subclass/specialization branches.
+
+Operators should be selected first. Gear loadouts come afterward and can change as new weapon types and equipment are crafted or discovered.
+
+Each operator defines:
+
+1. Starting tactical bias, such as precision, drones, suppression, hacking, mobility, structures, sustain, salvage, stealth, or alert control.
+2. A permanent primary tree that supports the operator's core playstyle.
+3. Subclass or specialization branches that unlock later through station progression, keystone milestones, or run achievements.
+4. Loadout permissions or affinities for weapon families, armor rigs, gadgets, deployables, or crafted gear.
+5. In-run mod synergies that make the operator exploit certain temporary mutations especially well.
+
+Operator trees should be larger and more permanent than Shattered Pixel Dungeon's current per-run talent rows. The target is an ARPG-style passive tree that is deep enough to support defined paths, lockouts, and playstyle commitments, but not intimidating like a giant passive galaxy.
+
+Permanent operator trees should include:
+
+1. Early identity nodes.
+2. Branch paths for distinct playstyles.
+3. Choice or lockout nodes where one route closes another.
+4. Gear synergy nodes that deepen weapon chassis choices.
+5. Utility and survival nodes affecting looting, capsules, stealth, alert control, deployables, extraction, or station economy.
+6. Subclass branches that unlock later.
+
+Permanent operator progression defines what kind of build the player wants. Temporary run mods define what shape that build takes today.
+
+## Gear, Weapon Crafting, And Run Mods
+
+Gear identity has two layers: permanent base-built gear and temporary run mutations.
+
+### Permanent Base-Built Gear
+
+Weapons and gear are crafted, upgraded, and specialized at the station. A weapon chassis can gain affixes, mod slots, compatibility tags, damage-type conversions, firing-pattern commitments, and behavior-defining upgrades.
+
+Crafting decisions are permanent. Rebuilding in another direction requires crafting or finding a new chassis rather than endlessly respeccing the same perfect item.
+
+Examples:
+
+1. A passive lightning weapon starts with projectile quantity and chain quantity compatibility. A rare multi-affix crafted version might permanently convert damage to fire, cold, or poison, opening different incremental damage mod families.
+2. A targeted sniper rifle can be permanently crafted toward a cone pattern for area coverage or a straight-line pattern for increased single-target performance.
+
+### Temporary Run Mutations
+
+During missions, the player finds run-only weapon mods that mutate equipped weapons. These are inspired by survivor-like games and should be immediately exciting.
+
+Possible run mods include projectile count, chain count, ricochet, cone fire, beam splitting, status spread, reload procs, turret link effects, defensive triggers, swarm-clearing pulses, target priority changes, cooldown reductions, and capsule/loot interactions.
+
+Run mods are mostly temporary and are lost at the end of a run or on failure.
+
+### Permanent Loot From Runs
+
+The primary permanent gear reward should usually be blueprints, schematics, chassis frames, rare components, and compatibility data rather than fully evaluated random gear drops.
+
+Random-affix gear drops are undecided and not part of the core pillar. They can be revisited later if the crafting loop needs more surprise.
+
+## Mission Sites, Sectors, And Lootable World Objects
+
+Failstate 0 maps should be mission sites made of sectors. They need room for traversal, detours, containers, defensive play, enemy routing, capsule stations, and optional objectives.
+
+Sites can include offices, labs, maintenance tunnels, cargo bays, habitation blocks, medical decks, reactor annexes, comms rooms, tram depots, hydroponics, security posts, derelict ship interiors, foundries, transit stations, and black-box archives.
+
+Maps should be substantially larger than current Shattered Pixel Dungeon floors. If implemented as one map, a target of roughly four times the current floor footprint is a useful starting point. If implemented as multiple generated levels or chunks, the player-facing fiction should still feel like one operation site.
+
+Each mission should have:
+
+1. A clear critical route from entrance to exfil.
+2. Optional branches toward richer loot, capsules, special objectives, locked sectors, elite threats, hidden rooms, or keystone objectives.
+3. Deep branches with rare resources, blueprints, boss-like threats, swarm pressure, and extraction complications.
+
+The world needs many searchable objects that do not exist as primary Shattered mechanics today: lockers, desks, crates, terminals, med cabinets, weapon racks, server stacks, corpse bags, supply bins, collapsed drones, sealed containers, and station machinery.
+
+Searching objects consumes turns and may raise alert depending on the method, object, sector, and operator/gear choices.
+
+## Alert, Swarms, And Mission Variants
+
+The default pressure system is an alert/swarm meter. It rises from turn ticks, loud weapons, forced doors, hacking failures, noisy container searches, capsule launches, enemy calls, alarms, and lingering too long.
+
+As alert rises, missions can change through:
+
+1. More patrols.
+2. Larger swarm packs.
+3. Tougher enemy variants.
+4. Blocked or compromised routes.
+5. Ambush spawns.
+6. Extraction pressure.
+7. Environmental failures.
+
+Players should manage alert through operator talents, stealth actions, hacking, route choice, silent weapons, decoys, jammers, deployables, and leaving earlier.
+
+High-risk/high-reward missions can use adjustable alert thresholds. Special mission variants can bend or replace the default pressure model:
+
+1. Base defense: survive or annihilate invaders.
+2. Reactor instability: strict countdown or escalating hazards.
+3. Quarantine: contamination pressure.
+4. Salvage rush: high loot with fast escalation.
+5. Recovery op: secure one bulky objective.
+6. Capsule holdout: defend a capsule launch.
+
+## Loot Security, Capsules, And Failure
+
+Loot has three states:
+
+1. Unsecured
+   Carried in the operator pack. Lost on mission failure.
+
+2. Capsuled
+   Banked mid-run through a fixed capsule station or crafted deployable capsule. Safe even if the operator fails afterward, but capacity is limited and use is risky.
+
+3. Extracted
+   Brought home through exfil. Full value and no capsule limitations, but the player had to survive with it.
+
+Fixed capsule stations are map opportunities: rare, limited, off the safest path, and often near danger.
+
+Deployable capsules are mid-game crafted items unlocked through station progression. They are expensive, limited-capacity, loud, and strategically powerful.
+
+On failure, the player loses unsecured loot and all temporary run mods. Time may advance, base projects may tick, partial intel may survive, and the operator may be wounded or unavailable rather than permanently dead.
+
+Hardcore mode can add permanent death, harsher gear loss, or stricter recovery rules for players who want that pressure.
+
+## Implications For The Current Codebase
+
+The existing codebase can provide useful scaffolding, but the new identity should be treated as a deep redesign rather than a reskin.
+
+Important source constraints from the mapping pass:
+
+1. Package/app identity, visible product text, credits, news/update services, and save namespace need an intentional Failstate 0 reset.
+2. Existing saves and global journal/meta state should be treated as incompatible.
+3. `HeroClass`, `HeroSubClass`, `Talent`, class armor abilities, hero select, save slots, badges, and class visuals are tightly coupled to the fantasy class model.
+4. The current talent UI is tier-row based and not enough for permanent ARPG-style operator trees.
+5. `Belongings` and equipment slots assume the current weapon/armor/artifact/ring/misc model.
+6. `Generator`, item categories, limited drops, shops, alchemy, and blacksmithing are fantasy-specific and will need a new gear/crafting taxonomy.
+7. Current levels are floor/descent-oriented. Failstate 0 needs larger mission sites, clear critical routes, optional branches, exfil points, containers, and alert/swarm spawning.
+8. Existing sprite sheets, item atlas IDs, messages, catalog, bestiary, journal, and about/support scenes are visible identity surfaces that must be replaced or rewritten with license-compliant credits preserved.
+
+## Non-Goals For The First Implementation Plan
+
+1. Do not implement random-affix gear drops as a core system yet.
+2. Do not attempt old Shattered save compatibility.
+3. Do not write long narrative branches before the loop is proven.
+4. Do not build every station sector as bespoke content up front.
+5. Do not expand the current talent rows by brute force and call it an ARPG tree.
+6. Do not treat operator names and lore as a substitute for mechanical class identity.
+
+## Open Questions
+
+1. How many launch operators should the first playable slice support?
+2. Should subclass branches unlock per operator, per station sector, or by keystone mission milestone?
+3. What exact resources form the first station economy?
+4. What is the first mission biome/site type?
+5. Should all weapons support both manual and automatic behavior, or should those be distinct weapon families?
+6. How large should a first proof-of-concept mission map be in cells/chunks?
+7. How harsh should operator wounds and recovery be in the default mode?
+8. Should deployable capsules require a launch holdout, a noise burst, a delayed pickup, or all three?
+
+## Next Recommended Design Slice
+
+Design the first playable vertical slice:
+
+1. One station starter sector.
+2. One operator.
+3. Two weapon chassis.
+4. One temporary run-mod family.
+5. One mission site type.
+6. One alert/swarm escalation model.
+7. One fixed capsule station and one extraction point.
+
+This should be small enough to implement in the Shattered-derived codebase while proving that Failstate 0 is its own game.
