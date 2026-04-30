@@ -119,17 +119,21 @@ Short station assessment logs or dialogue snippets should appear when clearing o
 
 ### Station Resource Economy Direction
 
-The station economy should use a hybrid resource model. It should have enough distinct resource families that choosing runs to farm a specific material for a specific station need is a real decision, but not so many lootables that station work becomes an inventory-management headache.
+The station economy should use a hybrid salvage-processing model. Missions should produce physical salvage items first; the station should turn those items into broad resources, direct project progress, analysis results, or stored future utility after extraction.
 
-The first pass should bias toward a small set of broad resource families. Mission sites, sectors, and lootable object types should clearly signal what they tend to provide. A run can advertise a dominant resource package, while individual lootables stay readable: crates and machinery skew industrial, terminals and servers skew data/electronics, med and lab spaces skew bio/research materials, and reactor or power spaces skew energy components.
+The first pass should bias toward a small set of broad processed resource families. Mission sites, sectors, and lootable object types should clearly signal what kinds of salvage they tend to provide. A run can advertise a dominant salvage package, while individual lootables stay readable: crates and machinery skew industrial, terminals and servers skew data/electronics, med and lab spaces skew biomed/research salvage, and reactor or power spaces skew energy components.
 
 Keystone projects can introduce specialist resources when the new resource unlocks meaningful gameplay or a new mission type. Routine station repairs should usually draw from the broad families instead of inventing a bespoke currency for every subsystem.
 
-Resource friction should come from run choice, route risk, alert pressure, capsule decisions, and extraction timing, not from a long list of nearly identical currencies.
+Field loot should have size, value, tags, condition, and processing options. At base, extracted salvage can usually be installed into a matching project, dismantled into broad resources, analyzed for data or blueprints, stored for later, or reserved for crafting. A bulky `O2 Scrubber Cartridge` should feel different from a pocketable `Cracked Terminal Board` because it consumes inventory or capsule space, creates a stronger greed decision, and can solve different station problems.
+
+Failstate 0 should not use cash as a default economy layer. The lost-in-space fantasy works better if early station decisions are about survival logistics: what to install, what to break down, what to analyze, what to hoard, and what to risk carrying home. If the player later needs a resource-balancing relief valve, it should be a crafted or unlocked `Market Beacon` / trade beacon that calls a passing trade ship for barter. That trade event should require station infrastructure such as Hangar or Comms, cost power or signal resources, create risk or time pressure, and swap excess salvage/resources for needed salvage/resources rather than introducing normal shopping.
+
+Resource friction should come from run choice, route risk, alert pressure, item size, capsule decisions, processing choices, and extraction timing, not from a long list of nearly identical currencies.
 
 ### First Station Resource Families
 
-The first station economy should start with seven broad resource families. They should be mechanically distinct, readable in loot placement, and broad enough that individual loot objects do not need their own bespoke currencies.
+The first station economy should start with seven broad processed resource families. They should be mechanically distinct, readable through loot placement, and broad enough that individual loot objects do not need their own bespoke currencies. The player normally finds named salvage items in the field; these families describe the station-side output, project need, or analysis result.
 
 1. Scrap Alloy
    Structural metal, casing, plating, rails, brackets, sealed panels, and general repair mass. It is the base construction material for doors, bulkheads, benches, weapon frames, turret mounts, and station reinforcement.
@@ -152,7 +156,7 @@ The first station economy should start with seven broad resource families. They 
 7. Xeno Samples
    Alien tissue, chitin, venom sacs, fungal mass, neural residue, and quarantine samples. This should be rare and dangerous in the opening arc. It becomes a real economy pillar only after Containment / Xenobiology or Research Lab systems can do something meaningful with it.
 
-The opening arc should emphasize Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel. Data Cores appear lightly through terminals, access records, and the Hangar/Nav objective. Xeno Samples can appear as risky optional loot or narrative texture, but they should not become a required early repair currency.
+The opening arc should emphasize salvage that processes into Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel. Data Cores appear lightly through terminals, access records, and the Hangar/Nav objective. Xeno Samples can appear as risky optional loot or narrative texture, but they should not become a required early repair currency.
 
 ### First Station Sector Model
 
@@ -181,7 +185,7 @@ The first four playable station beats should stay deliberately legible:
 3. Armory makes Tactical Materiel matter and turns the Marine's combat kit into a managed loadout instead of fixed tutorial equipment.
 4. Hangar / Starfighter Nav introduces the first named recovery component, `Nav Core`, and proves that keystone missions permanently expand the run menu.
 
-Opening resources should be paid into projects, not carried as detailed stacks the player manually sorts during a run. Loot objects can still be flavorful and specific, but extracted rewards should usually collapse into these broad station resources at the reward screen.
+Opening resources should be paid into projects, not carried as detailed stacks the player manually sorts during a run. Field loot should remain flavorful and specific; extracted salvage should usually be processed at the base into broad station resources, direct project installation, analysis output, or storage.
 
 ### Keystone Services And Recovery Components
 
@@ -312,11 +316,11 @@ Each mission should have:
 
 1. A clear critical route from entrance to exfil.
 2. Optional branches toward richer loot, capsules, special objectives, locked sectors, elite threats, hidden rooms, or keystone objectives.
-3. Deep branches with rare resources, blueprints, boss-like threats, swarm pressure, and extraction complications.
+3. Deep branches with rare salvage, blueprints, boss-like threats, swarm pressure, and extraction complications.
 
 The world needs many searchable objects that do not exist as primary Shattered mechanics today: lockers, desks, crates, terminals, med cabinets, weapon racks, server stacks, corpse bags, supply bins, collapsed drones, sealed containers, and station machinery.
 
-Searching objects consumes turns and may raise alert depending on the method, object, sector, and operator/gear choices.
+Searching objects consumes turns and may raise alert depending on the method, object, sector, and operator/gear choices. Search results should usually be physical salvage items with size, tags, condition, and base-processing options rather than direct resource numbers.
 
 ## Alert, Swarms, And Mission Variants
 
@@ -342,6 +346,67 @@ High-risk/high-reward missions can use adjustable alert thresholds. Special miss
 4. Salvage rush: high loot with fast escalation.
 5. Recovery op: secure one bulky objective.
 6. Capsule holdout: defend a capsule launch.
+
+### Life Support / Hab Mission Design
+
+The first non-tutorial mission should be `Life Support / Hab`, framed as a controlled systems restart rather than a pure combat clear. The mission teaches that station sectors are not just dungeons: they are damaged facilities that create base unlocks, resource needs, and future project work.
+
+The core objective is to leave the Foothold, push through a sealed but unstable Life Support/Hab sector, reach the scrubber control room, restart the atmosphere loop, and extract back to Foothold. Restarting the scrubbers should create a one-time alert bump because pumps, fans, lights, and vents come online. After the restart, the player can leave immediately or risk optional branches for more salvage.
+
+The first proof-of-concept layout can be about the size of a current Shattered map, shaped as a compact loop:
+
+`Foothold Access -> Maintenance Corridor -> Hab Commons -> Filter Bay -> Scrubber Control -> Return Route`
+
+Optional branches should teach the new salvage model:
+
+1. Battery closet
+   Contains bulky `Emergency Capacitor` or smaller `Charge Pack Cluster` salvage. These process into Power Cells or install into early power projects.
+
+2. Med lockers
+   Contain `Sterile Foam Canister`, `Med-Seal Kit`, `Filter Membrane Pack`, or `Sealed Nutrient Brick` salvage. These process into Biomed Supplies or install into Life Support/Hab projects.
+
+3. Hab bunks
+   Contain lower-value mixed salvage such as `Insulated Blanket Roll`, `Personal Tool Pouch`, `Ration Brick`, or `Damaged Locker Panel`. These are low-risk, turn-cost searches that teach small-item extraction value.
+
+4. Utility crawlspace
+   Contains `Pipe Coupling Bundle`, `Service Wiring Spool`, `Cracked Terminal Board`, and `Valve Actuator`. It can also unlock a shortcut back toward Foothold if the player spends turns and accepts noise risk.
+
+5. Overgrown hydroponic alcove
+   Contains richer Biomed salvage and the first hint of Xeno Samples through optional items like `Resin-Fouled Root Mass` or `Quarantine Sample Vial`. These should be risky, optional, and not required for early projects.
+
+The first alert/swarm pressure rules should be readable and conservative:
+
+1. Turn ticks slowly raise alert.
+2. Noisy searches, forced doors, and machinery restarts raise alert faster.
+3. Low alert uses small wandering pests and isolated larvae.
+4. Medium alert starts vent spawns near searched rooms and behind the player.
+5. High alert contests the return route, encouraging pulse-rifle positioning, shoulder-turret value, and Overwatch use.
+
+The enemy and hazard set should support Marine baseline combat:
+
+1. Small fast melee alien
+   Teaches spacing, kiting, and why free turret shots matter.
+
+2. Slow corrosive spitter
+   Appears near filter tanks or hydroponics. Teaches target priority and manual ranged attacks.
+
+3. Vent crawler pack
+   Appears through alert escalation. Teaches that lingering and noisy searching change the map.
+
+4. Steam vent / damaged fan hazard
+   Cycles on turn timing or blocks a corridor until the player waits, reroutes, or accepts damage/noise risk.
+
+Success means the scrubber loop is restarted and the player extracts. Life Support/Hab becomes available on the station board, breathable station space expands, and the first timed repair project unlocks.
+
+Partial success means the player extracts with salvage but does not restart the scrubbers. The salvage is kept, but Life Support/Hab remains locked and the mission can be attempted again.
+
+Failure means unsecured loot and temporary run mods are lost. Default injury and recovery rules can apply later when that system exists, but the mission design should already support that future result.
+
+The first timed repair project should be `Stabilize Hab Ring`: a one-run project that uses Biomed Supplies, Power Cells, and Circuitry, with optional direct installation from items like `O2 Scrubber Cartridge`, `Sterile Foam Canister`, or `Emergency Capacitor`. Completing it should make the station feel more habitable and justify the next internal clear toward the Armory.
+
+Station assessment text should be short, functional, and tied to the unlock. Working draft:
+
+> Atmosphere loop is breathing again, barely. Hab seals are torn and the filters are fouled, but this gives us room to sleep without a helmet.
 
 ## Loot Security, Capsules, And Failure
 
@@ -396,56 +461,63 @@ Important source constraints from the mapping pass:
 2. Subclasses are unique per operator.
    They should not be shared class labels. A subclass should be a decisive branch in that operator's permanent passive tree.
 
-3. The first station economy should use a hybrid resource model.
-   Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. The first broad resource families are Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, Data Cores, Tactical Materiel, and Xeno Samples. Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel carry the opening station arc; Data Cores appear lightly through terminals and Hangar/Nav work; Xeno Samples remain rare until later services can use them cleanly.
+3. The first station economy should use a hybrid salvage-processing model.
+   Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific station need. Field loot should be physical salvage items with size, tags, condition, and processing options; broad resources are station-side outputs or project needs. The first broad resource families are Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, Data Cores, Tactical Materiel, and Xeno Samples. Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel carry the opening station arc; Data Cores appear lightly through terminals and Hangar/Nav work; Xeno Samples remain rare until later services can use them cleanly.
    Keystone services should require one unique recovery component from a special mission plus normal broad resources. Early keystone services are Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array; midgame keystones are Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab; late or expansion-facing keystones are Black-Box Archive and Containment / Xenobiology.
 
-4. The opening should use one tutorial mission plus three internal station-sector clears before external missions are possible.
+4. There should be no default cash economy.
+   The Tarkov influence is physical loot value, not money. Later resource-balancing should come through a crafted or unlocked `Market Beacon` / trade beacon that calls a passing ship for barter under risk, cost, and station-infrastructure requirements.
+
+5. The opening should use one tutorial mission plus three internal station-sector clears before external missions are possible.
    The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, clears and opens Life Support / Hab, clears and opens the Armory, then clears and opens the Hangar / Starfighter Nav keystone. This should briefly create the illusion that the game is only a station-base survival and repair loop before the Hangar expands it into external extraction missions.
 
-5. The Armory should be an early internal station clear, not a keystone service.
+6. Life Support / Hab should be the first non-tutorial mission.
+   It should be a controlled systems restart: the player leaves Foothold, reaches scrubber control, restarts the atmosphere loop, and extracts. Optional branches teach physical salvage items, size/value tradeoffs, alert pressure, and base processing through items like `O2 Scrubber Cartridge`, `Emergency Capacitor`, `Sterile Foam Canister`, `Cracked Terminal Board`, and risky early xeno hints.
+
+7. The Armory should be an early internal station clear, not a keystone service.
    It should support loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades before the external mission loop begins. Fabricator Bay is the real crafting keystone.
 
-6. The Hangar / Starfighter Nav mission is the external-extraction gate.
+8. The Hangar / Starfighter Nav mission is the external-extraction gate.
    The player fights through an alien-infested station route to the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation system online. Securing the ship opens random external mission options and targeted resource farming.
 
-7. Manual and automatic weapons should be distinct families.
+9. Manual and automatic weapons should be distinct families.
    Players should be able to equip two weapons, and the chosen pair should strongly inform build identity. Marine's first-slice pair is manual pulse rifle plus automatic shoulder-mounted turret.
 
-8. The shoulder-mounted turret should be found in the first room.
+10. The shoulder-mounted turret should be found in the first room.
    It teaches looting behavior and passive weapon ticks without making drones feel like disposable starter equipment.
 
-9. Marine's first active ability should be Overwatch.
+11. Marine's first active ability should be Overwatch.
    Overwatch spends a turn to mark a cone, line, or arc, then grants a free extra pulse-rifle reaction shot against the first enemy that enters or acts in the zone before the Marine's next turn. It must not convert the Marine's next targeted attack into an automatic attack.
 
-10. Marine's first passive-tree theme should be Fire Discipline.
+12. Marine's first passive-tree theme should be Fire Discipline.
    Fire Discipline should emphasize ammo efficiency, reload tempo, Overwatch improvements, suppression bonuses, and pulse-rifle control while keeping the first operator grounded in tactical weapon mastery.
 
-11. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
+13. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
    This is a scope control for the PoC, not a reversal of the long-term goal for larger sector-based mission sites.
 
-12. Default operator injury should temporarily bench an operator for one to three runs.
+14. Default operator injury should temporarily bench an operator for one to three runs.
    There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
 
-13. Deployable capsules should require a real commitment.
+15. Deployable capsules should require a real commitment.
    They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
 
 ## Remaining Open Questions
 
-1. What exact numeric costs, reward amounts, and conversion ratios should the first station projects use?
+1. What exact numeric costs, reward amounts, salvage sizes, and processing ratios should the first station projects use?
 2. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
 3. How large should deployable capsule capacity be relative to normal inventory?
+4. When should the `Market Beacon` / trade beacon unlock, and what risk/cost should each barter call require?
 
 ## Next Recommended Design Slice
 
-Design the first non-tutorial mission, Life Support / Hab:
+Design the second internal mission, Armory:
 
-1. Map shape, critical path, branches, and extraction route.
-2. Lootable object families that teach Biomed Supplies, Power Cells, Circuitry, and Scrap Alloy.
-3. First meaningful alert/swarm pressure rules.
-4. Enemies and hazards appropriate to life-support machinery and habitation spaces.
+1. Map shape, critical path, branches, and extraction route from the stabilized Hab/Foothold.
+2. Tactical salvage families that teach Tactical Materiel, weapon maintenance, ammo reserves, and loadout identity.
+3. First weapon-rack and ammo-cache search rules.
+4. Armory-appropriate enemies, hazards, locked doors, and security systems.
 5. Success, partial-success, failure, and post-run base states.
-6. The first timed repair project unlocked after clearing the sector.
-7. Short station assessment text that makes the sector's needs and narrative role legible.
+6. The first loadout-editing and weapon-swapping station unlocks.
+7. Short station assessment text that points toward the Hangar as the next major gate.
 
-This mission should be small enough to implement as the first post-tutorial proof point while proving that station sectors, looting, resources, turn pressure, and base repair are all part of one loop.
+This mission should build on Life Support / Hab by making combat preparation feel like a station service, not just a menu.
