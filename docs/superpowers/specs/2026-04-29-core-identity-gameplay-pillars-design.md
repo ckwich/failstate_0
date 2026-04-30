@@ -408,6 +408,76 @@ Station assessment text should be short, functional, and tied to the unlock. Wor
 
 > Atmosphere loop is breathing again, barely. Hab seals are torn and the filters are fouled, but this gives us room to sleep without a helmet.
 
+### Armory Mission Design
+
+The second internal mission should be `Armory`, framed as security reclamation rather than a loot-room grab. The mission unlocks loadout identity, but it should also introduce the first real infiltration layer: locked doors, locked containers, access panels, malfunctioning turrets, and quiet-versus-loud route decisions.
+
+The core objective is to leave the stabilized Hab/Foothold, reach the Armory control room, restore local access, recover enough usable weapon systems to make the station service functional, and extract. The player should feel like they are cracking open a damaged security wing, not just clearing another alien nest.
+
+The first proof-of-concept layout can stay about the size of a current Shattered map, shaped as a guarded branch loop:
+
+`Hab Access -> Security Vestibule -> Barracks Lockers -> Firing Lane -> Armory Cage -> Control Room -> Return Route`
+
+Optional branches should teach tactical salvage, access choices, and security pressure:
+
+1. Ammo cage
+   Contains bulky `Sealed Ammo Crate`, compact `Magazine Bundle`, `Propellant Canister`, or `Spent Brass Bin`. These process into Tactical Materiel, Scrap Alloy, or ammo-reserve projects. Opening the cage should require an `Access Wafer`, access-panel bypass, noisy breach, or a longer quiet pry.
+
+2. Weapon racks
+   Contain `Pulse Emitter Housing`, `Damaged Sidearm Frame`, `Targeting Optic`, `Weapon Harness`, or `Barrel Liner`. Weapon racks should be high-value, turn-expensive searches with noise risk, making the player decide whether the extra salvage is worth the alert spike.
+
+3. Maintenance bench
+   Contains `Turret Servo Pack`, `Cleaning Kit`, `Trigger Assembly`, `Capacitor Feed`, or `Armor Plate Offcut`. This branch supports the first weapon-maintenance fiction and can include a locked tool drawer that rewards quiet bypass.
+
+4. Security office
+   Contains `Access Wafer`, `Old Patrol Routes`, `Cracked Security Board`, and `Encrypted Duty Log`. This is the best stealth/infiltration branch: it can disable one turret arc, open one locked container without noise, or reveal a safer return route.
+
+5. Breached storage alcove
+   Contains richer Tactical Materiel and the first stronger hint that the Hangar route is badly infested. It should be exposed to alien pressure, near a malfunctioning turret lane, and tempting enough that leaving it behind feels like a real choice.
+
+Locks should use a simple first-slice rule set:
+
+1. Quiet bypass costs several turn ticks and can require an `Access Wafer`, tool salvage, or a future hacking/toolkit hook.
+2. Forced entry opens immediately or quickly, but creates noise and raises alert.
+3. Shooting a lock is allowed for some containers, but it is loud, may damage fragile contents, and can wake nearby enemies.
+4. Some doors should be lockable from the player's side, creating temporary control options against pursuing swarms.
+
+Malfunctioning turrets should be environmental security hazards, not companion drones. They should have clear facing lanes or warning states, fire on anything in their arc, and be exploitable by careful movement. The player can avoid them, time their movement, lure aliens through them, shut one down from the security office, or destroy one loudly. This introduces stealth and systems play without turning the Marine into an infiltrator class.
+
+The alert and swarm pressure should build on Life Support / Hab:
+
+1. Turn ticks and searches raise alert slowly.
+2. Noisy breaches, gunfire into locks, turret destruction, and rack searches raise alert faster.
+3. Low alert uses isolated melee aliens and ambient turret-lane pressure.
+4. Medium alert adds vent spawns near searched containers and behind the player.
+5. High alert can drop security shutters, activate a return-route turret lane, or spawn a pack near the Armory Cage.
+
+The enemy and hazard set should teach ranged positioning and control:
+
+1. Small fast melee alien
+   Pressures the player into using door control, turret lanes, and Overwatch.
+
+2. Armored breach variant
+   Appears near the Armory Cage. It is tougher but predictable, encouraging suppression, line control, and manual pulse-rifle focus fire.
+
+3. Corrosive spitter
+   Appears near the breached storage alcove. It discourages camping behind one door and makes the optional branch riskier.
+
+4. Damaged sentry node
+   Covers a lane, container cluster, or return shortcut. It can help or hurt depending on route choice.
+
+Success means Armory access is restored and the player extracts. The station board unlocks loadout editing, weapon swapping between discovered or crafted weapon families, ammo reserve handling, basic weapon maintenance, and weapon-focused upgrade hooks.
+
+Partial success means the player extracts with salvage but does not restore Armory control. Salvage is kept, but loadout editing and the Armory station service remain locked until the mission objective is completed.
+
+Failure means unsecured loot and temporary run mods are lost. The mission can be attempted again, and the security layout can justify changed turret states or a slightly more dangerous return path if the player made a lot of noise before failing.
+
+The first Armory project should be `Restore Loadout Locker`: a basic project using Tactical Materiel, Scrap Alloy, Circuitry, and optional direct installation from items like `Weapon Harness`, `Cracked Security Board`, or `Access Wafer`. Completing it makes equipment selection feel like a repaired station service instead of a free menu.
+
+Station assessment text should point toward the Hangar as the next major gate. Working draft:
+
+> Armory access is ours. Most of the good stock is wrecked or missing, but the racks, lockers, and ammo press give us enough to choose how we leave the station next time. The Hangar still looks ugly.
+
 ## Loot Security, Capsules, And Failure
 
 Loot has three states:
@@ -475,7 +545,7 @@ Important source constraints from the mapping pass:
    It should be a controlled systems restart: the player leaves Foothold, reaches scrubber control, restarts the atmosphere loop, and extracts. Optional branches teach physical salvage items, size/value tradeoffs, alert pressure, and base processing through items like `O2 Scrubber Cartridge`, `Emergency Capacitor`, `Sterile Foam Canister`, `Cracked Terminal Board`, and risky early xeno hints.
 
 7. The Armory should be an early internal station clear, not a keystone service.
-   It should support loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades before the external mission loop begins. Fabricator Bay is the real crafting keystone.
+   It should support loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades before the external mission loop begins. It is also the first place to teach locked doors, locked containers, security-panel bypasses, malfunctioning turret lanes, and quiet-versus-loud infiltration choices. Fabricator Bay is the real crafting keystone.
 
 8. The Hangar / Starfighter Nav mission is the external-extraction gate.
    The player fights through an alien-infested station route to the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation system online. Securing the ship opens random external mission options and targeted resource farming.
@@ -510,14 +580,14 @@ Important source constraints from the mapping pass:
 
 ## Next Recommended Design Slice
 
-Design the second internal mission, Armory:
+Design the third internal mission and first keystone operation, Hangar / Starfighter Nav:
 
-1. Map shape, critical path, branches, and extraction route from the stabilized Hab/Foothold.
-2. Tactical salvage families that teach Tactical Materiel, weapon maintenance, ammo reserves, and loadout identity.
-3. First weapon-rack and ammo-cache search rules.
-4. Armory-appropriate enemies, hazards, locked doors, and security systems.
-5. Success, partial-success, failure, and post-run base states.
-6. The first loadout-editing and weapon-swapping station unlocks.
-7. Short station assessment text that points toward the Hangar as the next major gate.
+1. Route from the secured Armory toward the docked starfighter.
+2. How the mission escalates beyond the base-builder illusion into the larger extraction loop.
+3. The `Nav Core` objective, starfighter systems, and post-mission external mission selection.
+4. First heavier swarm-spawn mechanics and alien-infested route pressure.
+5. Hangar-appropriate salvage, Data Core hooks, ship repair needs, and optional side rooms.
+6. Success, partial-success, failure, and post-run base states.
+7. Short station assessment text that opens random mission options and targeted resource farming.
 
-This mission should build on Life Support / Hab by making combat preparation feel like a station service, not just a menu.
+This mission should build on Armory by making the player feel prepared enough to leave the station, then proving the station is only the beginning.
