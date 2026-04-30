@@ -127,6 +127,62 @@ Keystone projects can introduce specialist resources when the new resource unloc
 
 Resource friction should come from run choice, route risk, alert pressure, capsule decisions, and extraction timing, not from a long list of nearly identical currencies.
 
+### First Station Resource Families
+
+The first station economy should start with seven broad resource families. They should be mechanically distinct, readable in loot placement, and broad enough that individual loot objects do not need their own bespoke currencies.
+
+1. Scrap Alloy
+   Structural metal, casing, plating, rails, brackets, sealed panels, and general repair mass. It is the base construction material for doors, bulkheads, benches, weapon frames, turret mounts, and station reinforcement.
+
+2. Circuitry
+   Control boards, sensor packs, wiring, actuators, terminal guts, drone parts, targeting parts, and damaged electronics. It is the main logic/control resource for station systems, weapon upgrades, scanners, turrets, and automation.
+
+3. Power Cells
+   Batteries, capacitors, fuel cells, emergency generators, charge packs, and power regulators. It gates active systems, timed projects, high-output gear, doors, lighting, life-support systems, and ship/station power routing.
+
+4. Biomed Supplies
+   Filters, sealants, oxygen scrubbers, sterile packs, med compounds, nutrient gel, and viable hydroponic materials. It supports Life Support, Hab, Medbay, wound recovery, survival consumables, and later biological crafting.
+
+5. Data Cores
+   Firmware keys, nav fragments, local maps, encrypted logs, schematic data, access records, and machine profiles. It unlocks scans, blueprints, route previews, passive-tree expansion hooks, and research/crafting knowledge rather than raw construction.
+
+6. Tactical Materiel
+   Ammunition packs, weapon parts, pressure canisters, grenades, armor plates, trigger assemblies, sights, and combat harness pieces. It supports Armory work, ammo reserves, weapon maintenance, weapon-family unlocks, and combat deployables.
+
+7. Xeno Samples
+   Alien tissue, chitin, venom sacs, fungal mass, neural residue, and quarantine samples. This should be rare and dangerous in the opening arc. It becomes a real economy pillar only after Containment / Xenobiology or Research Lab systems can do something meaningful with it.
+
+The opening arc should emphasize Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel. Data Cores appear lightly through terminals, access records, and the Hangar/Nav objective. Xeno Samples can appear as risky optional loot or narrative texture, but they should not become a required early repair currency.
+
+### First Station Sector Model
+
+The station board should reveal function before full complexity. Early sectors teach that every repaired room changes the next run, while later sectors show that some services need named recovery components and special missions.
+
+| Sector/System | Progression role | Primary resource needs | Completion type | First unlocks |
+| --- | --- | --- | --- | --- |
+| Escape Pod / Airlock | Tutorial start and entry path | None as station costs | Tutorial mission | Movement, basic combat, manual pulse rifle, first loot search, shoulder turret pickup, first temporary weapon mod, first passive point |
+| Foothold / Command Nook | First safe base room | Scrap Alloy, Circuitry, Power Cells | Tutorial reward plus basic repairs | Stash, project board, sector map, emergency lights, damaged system readouts, first repair choices |
+| Life Support / Hab | First internal clear | Biomed Supplies, Power Cells, Circuitry, Scrap Alloy | Early internal clear plus basic/timed repairs | Breathable/stable station area, bunks, safer recovery fiction, first timed repair, broader resource-needs tutorial |
+| Armory | Second internal clear | Tactical Materiel, Scrap Alloy, Circuitry, Power Cells | Early internal clear plus basic repairs | Loadout editing, ammo reserve, weapon swapping, weapon maintenance, weapon-focused upgrade hooks |
+| Hangar / Starfighter Nav | First keystone and external-loop gate | `Nav Core`, Power Cells, Circuitry, Scrap Alloy, Data Cores | Keystone recovery mission | External mission list, random mission choices, targeted resource farming, starfighter navigation/scanning fiction |
+| Fabricator Bay | First crafting keystone after the loop opens | `Fabricator Matrix`, Scrap Alloy, Circuitry, Power Cells, Data Cores | Keystone recovery mission | Weapon chassis crafting, station parts, deployables, first durable gear-crafting decisions |
+| Comms / Scanner Array | Early targeting keystone | `Signal Lens` or `Scanner Mast`, Circuitry, Data Cores, Power Cells | Keystone recovery mission | Mission previews, resource-targeted scanning, special-site leads, better routing information |
+| Medbay / Autodoc | Midgame survival service | `Autodoc Core`, Biomed Supplies, Circuitry, Power Cells | Keystone recovery mission | Faster wound recovery, injury treatment, medical consumables, recovery-focused projects |
+| Reactor / Power Grid | Midgame station-capacity service | `Reactor Regulator`, Power Cells, Scrap Alloy, Circuitry | Keystone recovery mission | More simultaneous active sectors, high-power projects, project queue expansion, stronger station infrastructure |
+| Research Lab | Midgame buildcraft knowledge service | `Analysis Mainframe`, Data Cores, Circuitry, Biomed Supplies, Xeno Samples | Keystone recovery mission | Blueprint analysis, mod compatibility research, damage-type conversion work, advanced crafting decisions |
+| Capsule Launch System | Midgame extraction-security service | `Launch Spool` or `Beacon Uplink`, Scrap Alloy, Power Cells, Circuitry, Data Cores | Keystone recovery mission | Crafted deployable capsules, capsule upgrades, better loot lock-in options |
+| Black-Box Archive | Late or expansion-facing progression/lore service | `Archive Kernel`, Data Cores, Power Cells, Circuitry | Keystone recovery mission | Expanded passive-tree paths, subclass leads, station history, old-world logs |
+| Containment / Xenobiology | Late or expansion-facing weird-science service | `Containment Vessel`, Xeno Samples, Biomed Supplies, Circuitry, Power Cells | Keystone recovery mission | Mutagens, alien-material crafting, Bioticist/Psion-adjacent systems, alien-risk upgrades |
+
+The first four playable station beats should stay deliberately legible:
+
+1. Foothold asks for small amounts of Scrap Alloy, Circuitry, and Power Cells so the player sees damaged systems turn into base functions.
+2. Life Support / Hab makes Biomed Supplies matter and introduces the idea that some repairs can take one or more runs to finish.
+3. Armory makes Tactical Materiel matter and turns the Marine's combat kit into a managed loadout instead of fixed tutorial equipment.
+4. Hangar / Starfighter Nav introduces the first named recovery component, `Nav Core`, and proves that keystone missions permanently expand the run menu.
+
+Opening resources should be paid into projects, not carried as detailed stacks the player manually sorts during a run. Loot objects can still be flavorful and specific, but extracted rewards should usually collapse into these broad station resources at the reward screen.
+
 ### Keystone Services And Recovery Components
 
 Keystone services should unlock major station capabilities and should require a unique recovery component gathered from a special mission tied to that service. Broad resources repair, upgrade, and maintain services; unique recovery components prove the player completed the keystone operation.
@@ -341,7 +397,7 @@ Important source constraints from the mapping pass:
    They should not be shared class labels. A subclass should be a decisive branch in that operator's permanent passive tree.
 
 3. The first station economy should use a hybrid resource model.
-   Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. They should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
+   Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. The first broad resource families are Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, Data Cores, Tactical Materiel, and Xeno Samples. Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, and Tactical Materiel carry the opening station arc; Data Cores appear lightly through terminals and Hangar/Nav work; Xeno Samples remain rare until later services can use them cleanly.
    Keystone services should require one unique recovery component from a special mission plus normal broad resources. Early keystone services are Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array; midgame keystones are Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab; late or expansion-facing keystones are Black-Box Archive and Containment / Xenobiology.
 
 4. The opening should use one tutorial mission plus three internal station-sector clears before external missions are possible.
@@ -376,26 +432,20 @@ Important source constraints from the mapping pass:
 
 ## Remaining Open Questions
 
-1. What exact resource families exist in the first station economy, and which systems consume each one?
+1. What exact numeric costs, reward amounts, and conversion ratios should the first station projects use?
 2. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
 3. How large should deployable capsule capacity be relative to normal inventory?
 
 ## Next Recommended Design Slice
 
-Design the first playable vertical slice:
+Design the first non-tutorial mission, Life Support / Hab:
 
-1. One tutorial mission plus three internal station-sector clears before external missions unlock: Escape Pod To Foothold, Life Support / Hab, Armory, and Hangar / Starfighter Nav.
-2. One Marine operator/class.
-3. Armory unlocked through the second internal station-sector clear.
-4. Manual pulse rifle and automatic shoulder-mounted turret.
-5. Overwatch as a free extra reaction-shot ability.
-6. Fire Discipline as the first Marine passive-tree theme.
-7. One temporary run-mod family.
-8. One station foothold room with damaged systems and a sector map.
-9. One station-based proof-of-concept mission map about the size of a current Shattered map.
-10. One starfighter objective that unlocks random external mission options.
-11. One alert/swarm escalation model.
-12. One fixed capsule station and one extraction point.
-13. One default injury/recovery rule.
+1. Map shape, critical path, branches, and extraction route.
+2. Lootable object families that teach Biomed Supplies, Power Cells, Circuitry, and Scrap Alloy.
+3. First meaningful alert/swarm pressure rules.
+4. Enemies and hazards appropriate to life-support machinery and habitation spaces.
+5. Success, partial-success, failure, and post-run base states.
+6. The first timed repair project unlocked after clearing the sector.
+7. Short station assessment text that makes the sector's needs and narrative role legible.
 
-This should be small enough to implement in the Shattered-derived codebase while proving that Failstate 0 is its own game.
+This mission should be small enough to implement as the first post-tutorial proof point while proving that station sectors, looting, resources, turn pressure, and base repair are all part of one loop.
