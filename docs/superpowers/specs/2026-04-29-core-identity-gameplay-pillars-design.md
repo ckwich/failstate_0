@@ -101,6 +101,16 @@ Not every station upgrade should require hand-authored special content. Keystone
 
 Short station assessment logs or dialogue snippets should appear when clearing or restoring sectors. These should be compact, flavorful, and tied to mechanical needs or unlocks.
 
+### Station Resource Economy Direction
+
+The station economy should use a hybrid resource model. It should have enough distinct resource families that choosing runs to farm a specific material for a specific station need is a real decision, but not so many lootables that station work becomes an inventory-management headache.
+
+The first pass should bias toward a small set of broad resource families. Mission sites, sectors, and lootable object types should clearly signal what they tend to provide. A run can advertise a dominant resource package, while individual lootables stay readable: crates and machinery skew industrial, terminals and servers skew data/electronics, med and lab spaces skew bio/research materials, and reactor or power spaces skew energy components.
+
+Keystone projects can introduce specialist resources when the new resource unlocks meaningful gameplay or a new mission type. Routine station repairs should usually draw from the broad families instead of inventing a bespoke currency for every subsystem.
+
+Resource friction should come from run choice, route risk, alert pressure, capsule decisions, and extraction timing, not from a long list of nearly identical currencies.
+
 ## Operators And Class Structure
 
 Operators replace generic fantasy classes. Each operator is a named character/archetype with a lightweight backstory, a strong tactical identity, a primary progression tree, and subclass/specialization branches.
@@ -273,8 +283,8 @@ Important source constraints from the mapping pass:
 2. Subclasses are unique per operator.
    They should not be shared class labels. A subclass should be a decisive branch in that operator's permanent passive tree.
 
-3. The first station economy should use multiple resources.
-   Resources should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
+3. The first station economy should use a hybrid resource model.
+   Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. They should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
 
 4. The tutorial mission is the initial station-clearing environment.
    The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, then gets pointed toward the docked starfighter.
@@ -305,7 +315,7 @@ Important source constraints from the mapping pass:
 
 ## Remaining Open Questions
 
-1. What resources exist in the first station economy, and which systems consume each one?
+1. What exact resource families exist in the first station economy, and which systems consume each one?
 2. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
 3. How large should deployable capsule capacity be relative to normal inventory?
 
