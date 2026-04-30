@@ -78,15 +78,18 @@ The tutorial ends when the player secures a foothold room on the station. This r
 
 A short narrative scene should then identify the station's immediate needs rather than opening the full extraction game all at once. The early game should briefly create the illusion that Failstate 0 is a station-base survival and repair game. The player clears nearby sectors, restores starter services, and learns to think of the station as the long-term progression board before the scope expands.
 
-External missions should only become possible after three starter operations inside the base station:
+External missions should only become possible after one tutorial mission plus three internal station-sector clears:
 
 1. Escape Pod To Foothold
-   The tutorial path from damaged pod to station airlock, ending with the first safe room, basic project board, sector map, and starter Armory access.
+   The tutorial path from damaged pod to station airlock, ending with the first safe room, basic project board, and sector map.
 
-2. Local Station Repair
-   A nearby internal station mission that teaches base repair, broad resource collection, searchable station objects, and the value of choosing runs around station needs. This should reinforce the base-builder illusion.
+2. Life Support / Hab
+   The first internal station clear. The player restores breathable, stable station infrastructure, learns base repair, broad resource collection, and the value of choosing runs around station needs. This should reinforce the base-builder illusion.
 
-3. Hangar / Starfighter Nav
+3. Armory
+   The second internal station clear. The player opens the Armory, making loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades available before the broader extraction game begins.
+
+4. Hangar / Starfighter Nav
    The first major keystone operation. The player fights through a more dangerous alien-infested station route to the Hangar, reaches the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation/scanning system online.
 
 Once the Hangar / Starfighter Nav service is recovered, the game opens into the broader extraction loop with external mission options, random run choices, and targeted resource farming.
@@ -97,7 +100,7 @@ The base is a small abandoned space station. The tutorial starts with reaching t
 
 The station is both the meta-progression board and the long-term fiction anchor. Repaired sectors can include command, fabrication, armory, medbay, comms, hangar, research, containment, reactor, habitation, hydroponics, and black-box archive.
 
-The Armory should be available from the start rather than being a keystone service. It supports loadout identity, ammo handling, weapon swapping, and the Marine tutorial baseline immediately. The Fabricator Bay remains the real crafting keystone.
+The Armory should be an early internal station clear rather than a keystone service. It should unlock before external missions so loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades are available for the main loop. The Fabricator Bay remains the real crafting keystone.
 
 Base projects come in three categories:
 
@@ -341,11 +344,11 @@ Important source constraints from the mapping pass:
    Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. They should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
    Keystone services should require one unique recovery component from a special mission plus normal broad resources. Early keystone services are Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array; midgame keystones are Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab; late or expansion-facing keystones are Black-Box Archive and Containment / Xenobiology.
 
-4. The opening should use three internal station operations before external missions are possible.
-   The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, completes a local station repair mission, then unlocks the Hangar / Starfighter Nav keystone. This should briefly create the illusion that the game is only a station-base survival and repair loop before the Hangar expands it into external extraction missions.
+4. The opening should use one tutorial mission plus three internal station-sector clears before external missions are possible.
+   The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, clears and opens Life Support / Hab, clears and opens the Armory, then clears and opens the Hangar / Starfighter Nav keystone. This should briefly create the illusion that the game is only a station-base survival and repair loop before the Hangar expands it into external extraction missions.
 
-5. The Armory should be available from the start.
-   It should support loadout identity, ammo handling, weapon swapping, and the Marine tutorial baseline immediately. Fabricator Bay is the real crafting keystone.
+5. The Armory should be an early internal station clear, not a keystone service.
+   It should support loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades before the external mission loop begins. Fabricator Bay is the real crafting keystone.
 
 6. The Hangar / Starfighter Nav mission is the external-extraction gate.
    The player fights through an alien-infested station route to the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation system online. Securing the ship opens random external mission options and targeted resource farming.
@@ -381,9 +384,9 @@ Important source constraints from the mapping pass:
 
 Design the first playable vertical slice:
 
-1. Three internal station operations before external missions unlock: Escape Pod To Foothold, Local Station Repair, and Hangar / Starfighter Nav.
+1. One tutorial mission plus three internal station-sector clears before external missions unlock: Escape Pod To Foothold, Life Support / Hab, Armory, and Hangar / Starfighter Nav.
 2. One Marine operator/class.
-3. Starter Armory access.
+3. Armory unlocked through the second internal station-sector clear.
 4. Manual pulse rifle and automatic shoulder-mounted turret.
 5. Overwatch as a free extra reaction-shot ability.
 6. Fire Discipline as the first Marine passive-tree theme.
