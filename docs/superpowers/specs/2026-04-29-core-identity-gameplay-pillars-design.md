@@ -119,6 +119,10 @@ Class design should start from clear archetypes and strong verbs, not from cleve
 
 The first operator/class should be Marine. Marine is the tutorial baseline because tactical weapon use, ammo, overwatch, suppression, reload pressure, and positioning teach the combat language before the player is asked to manage more unusual mechanics. Engineer is a strong candidate for the first major unlock because it introduces the crafting/deployable promise after the baseline loop is understood.
 
+Marine's first-slice starter weapons should be a manual pulse rifle and an automatic shoulder-mounted turret. The pulse rifle teaches aimed shots, ammo, reloads, suppression, and overwatch. The shoulder turret teaches passive weapon ticks without introducing companion-control behavior. The turret should be found in the first room as part of the looting tutorial so the player learns that searching world objects can directly change their build.
+
+Drones should not be starter equipment. They should remain special gear with real companion behavior, commands, upgrades, and class identity hooks instead of being treated as a generic passive weapon.
+
 Each operator defines:
 
 1. Starting tactical bias, such as precision, drones, suppression, hacking, mobility, structures, sustain, salvage, stealth, or alert control.
@@ -275,20 +279,23 @@ Important source constraints from the mapping pass:
    The player fights through an alien-infested station route to the docked starfighter. Securing the ship and using its navigation system opens random external mission options.
 
 6. Manual and automatic weapons should be distinct families.
-   Players should be able to equip two weapons, and the chosen pair should strongly inform build identity.
+   Players should be able to equip two weapons, and the chosen pair should strongly inform build identity. Marine's first-slice pair is manual pulse rifle plus automatic shoulder-mounted turret.
 
-7. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
+7. The shoulder-mounted turret should be found in the first room.
+   It teaches looting behavior and passive weapon ticks without making drones feel like disposable starter equipment.
+
+8. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
    This is a scope control for the PoC, not a reversal of the long-term goal for larger sector-based mission sites.
 
-8. Default operator injury should temporarily bench an operator for one to three runs.
+9. Default operator injury should temporarily bench an operator for one to three runs.
    There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
 
-9. Deployable capsules should require a real commitment.
+10. Deployable capsules should require a real commitment.
    They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
 
 ## Remaining Open Questions
 
-1. What are Marine's starting weapons, ability, and first passive-tree theme?
+1. What are Marine's first active ability and passive-tree theme?
 2. What resources exist in the first station economy, and which systems consume each one?
 3. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
 4. How large should deployable capsule capacity be relative to normal inventory?
@@ -299,7 +306,7 @@ Design the first playable vertical slice:
 
 1. One escape-pod-to-airlock tutorial path.
 2. One Marine operator/class.
-3. Two equipped weapon families, one manual and one automatic.
+3. Manual pulse rifle and automatic shoulder-mounted turret.
 4. One temporary run-mod family.
 5. One station foothold room with damaged systems and a sector map.
 6. One station-based proof-of-concept mission map about the size of a current Shattered map.
