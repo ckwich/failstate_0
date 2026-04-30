@@ -111,6 +111,47 @@ Keystone projects can introduce specialist resources when the new resource unloc
 
 Resource friction should come from run choice, route risk, alert pressure, capsule decisions, and extraction timing, not from a long list of nearly identical currencies.
 
+### Keystone Services And Recovery Components
+
+Keystone services should unlock major station capabilities and should require a unique recovery component gathered from a special mission tied to that service. Broad resources repair, upgrade, and maintain services; unique recovery components prove the player completed the keystone operation.
+
+Each keystone service should require one unique mission component plus normal repair resources. For example, restoring the Medbay/Autodoc might require `Autodoc Core` plus broad medical, industrial, electronics, or power resources. The unique component should be a named objective item, not a generic stackable material.
+
+The current keystone service set is:
+
+1. Hangar / Starfighter Nav
+   Unlocks external mission selection, random run options, and broader resource farming. Special mission component: `Nav Core`, recovered from the docked starfighter mission.
+
+2. Fabricator Bay
+   Unlocks real gear crafting, weapon chassis crafting, deployables, and station parts. Special mission component: `Fabricator Matrix`, recovered from an industrial or maintenance sector.
+
+3. Comms / Scanner Array
+   Unlocks resource-targeted mission scanning, mission previews, special-site discovery, and keystone leads. Special mission component: `Signal Lens` or `Scanner Mast`, recovered from a comms exterior, antenna, or signal-control mission.
+
+4. Reactor / Power Grid
+   Unlocks more active station sectors, timed projects, high-power upgrades, and station capacity. Special mission component: `Reactor Regulator`, recovered from a hazardous reactor annex.
+
+5. Medbay / Autodoc
+   Unlocks faster wound recovery, injury treatment, recovery consumables, and medical project support. Special mission component: `Autodoc Core`, recovered from a sealed medical bay.
+
+6. Research Lab
+   Unlocks blueprint analysis, mod compatibility research, damage-type conversions, and advanced crafting decisions. Special mission component: `Analysis Mainframe`, recovered from a lab or server sector.
+
+7. Capsule Launch System
+   Unlocks crafted deployable capsules and capsule upgrades. Special mission component: `Launch Spool` or `Beacon Uplink`, recovered from cargo, escape, or emergency launch systems.
+
+8. Black-Box Archive
+   Unlocks expanded passive-tree paths, subclass branches, station history, and old-world logs. Special mission component: `Archive Kernel`, recovered from a corrupted data vault.
+
+9. Containment / Xenobiology
+   Unlocks mutagens, alien-material crafting, Bioticist/Psion-adjacent systems, and alien-risk upgrades. Special mission component: `Containment Vessel`, recovered from a quarantine or infestation mission.
+
+Progression should treat Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array as early keystone services because they make the core loop work: choose runs, craft gear, and farm toward specific needs.
+
+Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab should be midgame keystone services. They deepen survival, buildcraft, extraction decisions, and station power.
+
+Black-Box Archive and Containment / Xenobiology should be late or expansion-facing keystone services. They can unlock deeper passive-tree branches, subclasses, weird science, mutagens, and heavier narrative hooks after the core loop is proven.
+
 ## Operators And Class Structure
 
 Operators replace generic fantasy classes. Each operator is a named character/archetype with a lightweight backstory, a strong tactical identity, a primary progression tree, and subclass/specialization branches.
@@ -285,6 +326,7 @@ Important source constraints from the mapping pass:
 
 3. The first station economy should use a hybrid resource model.
    Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. They should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
+   Keystone services should require one unique recovery component from a special mission plus normal broad resources. Early keystone services are Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array; midgame keystones are Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab; late or expansion-facing keystones are Black-Box Archive and Containment / Xenobiology.
 
 4. The tutorial mission is the initial station-clearing environment.
    The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, then gets pointed toward the docked starfighter.
