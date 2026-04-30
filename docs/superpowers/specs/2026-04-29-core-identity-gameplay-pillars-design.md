@@ -107,6 +107,18 @@ Operators replace generic fantasy classes. Each operator is a named character/ar
 
 Operators should be selected first. Gear loadouts come afterward and can change as new weapon types and equipment are crafted or discovered.
 
+Class design should start from clear archetypes and strong verbs, not from clever hybrid concepts. Names and backstory come after the mechanical class identity is readable. The current long-term archetype set is:
+
+1. Marine: tactical weapons expert; ammo, overwatch, suppression.
+2. Engineer: gear/crafting specialist; turrets, drones, mod bonuses.
+3. Ghost: stealth infiltrator; cloak, backstab, hacking, traps.
+4. Bioticist: body-mod survivalist; mutagens, regen, toxins, adaptation.
+5. Psion: weird-science caster; telekinesis, fear, mind spikes.
+6. Exo-Pilot: heavy suit operator; armor modes, heat, knockback.
+7. Drone Shepherd: companion controller; multiple drones, commands, upgrades.
+
+The first operator/class should be Marine. Marine is the tutorial baseline because tactical weapon use, ammo, overwatch, suppression, reload pressure, and positioning teach the combat language before the player is asked to manage more unusual mechanics. Engineer is a strong candidate for the first major unlock because it introduces the crafting/deployable promise after the baseline loop is understood.
+
 Each operator defines:
 
 1. Starting tactical bias, such as precision, drones, suppression, hacking, mobility, structures, sustain, salvage, stealth, or alert control.
@@ -248,7 +260,7 @@ Important source constraints from the mapping pass:
 ## Resolved First-Slice Constraints
 
 1. The first playable slice only needs one operator.
-   The long-term vision is that the player selects an initial operator/class, then unlocks the ability to try others through gameplay.
+   That first operator should be Marine. The long-term vision is that the player selects an initial operator/class, then unlocks the ability to try others through gameplay.
 
 2. Subclasses are unique per operator.
    They should not be shared class labels. A subclass should be a decisive branch in that operator's permanent passive tree.
@@ -276,18 +288,17 @@ Important source constraints from the mapping pass:
 
 ## Remaining Open Questions
 
-1. What is the first operator's identity, weapon affinity, and passive-tree theme?
-2. What are the first two weapon families, and which one is manual versus automatic?
-3. What resources exist in the first station economy, and which systems consume each one?
-4. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
-5. How large should deployable capsule capacity be relative to normal inventory?
+1. What are Marine's starting weapons, ability, and first passive-tree theme?
+2. What resources exist in the first station economy, and which systems consume each one?
+3. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
+4. How large should deployable capsule capacity be relative to normal inventory?
 
 ## Next Recommended Design Slice
 
 Design the first playable vertical slice:
 
 1. One escape-pod-to-airlock tutorial path.
-2. One operator.
+2. One Marine operator/class.
 3. Two equipped weapon families, one manual and one automatic.
 4. One temporary run-mod family.
 5. One station foothold room with damaged systems and a sector map.
