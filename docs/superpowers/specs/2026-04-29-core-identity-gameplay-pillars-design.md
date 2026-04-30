@@ -76,15 +76,28 @@ The player begins in a damaged escape pod and navigates to an airlock on the der
 
 The tutorial ends when the player secures a foothold room on the station. This room becomes the first base space: partially powered, barely safe, and full of damaged systems that need extracted resources before they can be repaired. It should include a station map that shows inaccessible sectors so the player can see the shape of future base progression.
 
-A short narrative scene should then identify the next strategic objective: a docked starfighter elsewhere on the station. The ship matters because its navigation and scan systems can reveal salvage locations and external mission spaces. Between the foothold room and the ship is an alien-infested station route that forms the first post-tutorial mission.
+A short narrative scene should then identify the station's immediate needs rather than opening the full extraction game all at once. The early game should briefly create the illusion that Failstate 0 is a station-base survival and repair game. The player clears nearby sectors, restores starter services, and learns to think of the station as the long-term progression board before the scope expands.
 
-The first post-tutorial mission is to fight through that more dangerous station section, reach the docked starfighter, secure it, and bring its nav system online. Once the starfighter is recovered, the game opens into the broader extraction loop with random mission options.
+External missions should only become possible after three starter operations inside the base station:
+
+1. Escape Pod To Foothold
+   The tutorial path from damaged pod to station airlock, ending with the first safe room, basic project board, sector map, and starter Armory access.
+
+2. Local Station Repair
+   A nearby internal station mission that teaches base repair, broad resource collection, searchable station objects, and the value of choosing runs around station needs. This should reinforce the base-builder illusion.
+
+3. Hangar / Starfighter Nav
+   The first major keystone operation. The player fights through a more dangerous alien-infested station route to the Hangar, reaches the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation/scanning system online.
+
+Once the Hangar / Starfighter Nav service is recovered, the game opens into the broader extraction loop with external mission options, random run choices, and targeted resource farming.
 
 ## Station And Base Progression
 
 The base is a small abandoned space station. The tutorial starts with reaching the station from the escape pod, clearing the first viable foothold room, restoring enough essential systems to survive, and establishing the station as home.
 
 The station is both the meta-progression board and the long-term fiction anchor. Repaired sectors can include command, fabrication, armory, medbay, comms, hangar, research, containment, reactor, habitation, hydroponics, and black-box archive.
+
+The Armory should be available from the start rather than being a keystone service. It supports loadout identity, ammo handling, weapon swapping, and the Marine tutorial baseline immediately. The Fabricator Bay remains the real crafting keystone.
 
 Base projects come in three categories:
 
@@ -328,31 +341,34 @@ Important source constraints from the mapping pass:
    Resources should be broad enough to keep lootable complexity manageable, but distinct enough that players can choose runs to farm a specific material for a specific station need. They should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
    Keystone services should require one unique recovery component from a special mission plus normal broad resources. Early keystone services are Hangar / Starfighter Nav, Fabricator Bay, and Comms / Scanner Array; midgame keystones are Reactor / Power Grid, Medbay / Autodoc, Capsule Launch System, and Research Lab; late or expansion-facing keystones are Black-Box Archive and Containment / Xenobiology.
 
-4. The tutorial mission is the initial station-clearing environment.
-   The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, then gets pointed toward the docked starfighter.
+4. The opening should use three internal station operations before external missions are possible.
+   The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, completes a local station repair mission, then unlocks the Hangar / Starfighter Nav keystone. This should briefly create the illusion that the game is only a station-base survival and repair loop before the Hangar expands it into external extraction missions.
 
-5. The first post-tutorial mission is the starfighter gate.
-   The player fights through an alien-infested station route to the docked starfighter. Securing the ship and using its navigation system opens random external mission options.
+5. The Armory should be available from the start.
+   It should support loadout identity, ammo handling, weapon swapping, and the Marine tutorial baseline immediately. Fabricator Bay is the real crafting keystone.
 
-6. Manual and automatic weapons should be distinct families.
+6. The Hangar / Starfighter Nav mission is the external-extraction gate.
+   The player fights through an alien-infested station route to the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation system online. Securing the ship opens random external mission options and targeted resource farming.
+
+7. Manual and automatic weapons should be distinct families.
    Players should be able to equip two weapons, and the chosen pair should strongly inform build identity. Marine's first-slice pair is manual pulse rifle plus automatic shoulder-mounted turret.
 
-7. The shoulder-mounted turret should be found in the first room.
+8. The shoulder-mounted turret should be found in the first room.
    It teaches looting behavior and passive weapon ticks without making drones feel like disposable starter equipment.
 
-8. Marine's first active ability should be Overwatch.
+9. Marine's first active ability should be Overwatch.
    Overwatch spends a turn to mark a cone, line, or arc, then grants a free extra pulse-rifle reaction shot against the first enemy that enters or acts in the zone before the Marine's next turn. It must not convert the Marine's next targeted attack into an automatic attack.
 
-9. Marine's first passive-tree theme should be Fire Discipline.
+10. Marine's first passive-tree theme should be Fire Discipline.
    Fire Discipline should emphasize ammo efficiency, reload tempo, Overwatch improvements, suppression bonuses, and pulse-rifle control while keeping the first operator grounded in tactical weapon mastery.
 
-10. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
+11. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
    This is a scope control for the PoC, not a reversal of the long-term goal for larger sector-based mission sites.
 
-11. Default operator injury should temporarily bench an operator for one to three runs.
+12. Default operator injury should temporarily bench an operator for one to three runs.
    There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
 
-12. Deployable capsules should require a real commitment.
+13. Deployable capsules should require a real commitment.
    They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
 
 ## Remaining Open Questions
@@ -365,17 +381,18 @@ Important source constraints from the mapping pass:
 
 Design the first playable vertical slice:
 
-1. One escape-pod-to-airlock tutorial path.
+1. Three internal station operations before external missions unlock: Escape Pod To Foothold, Local Station Repair, and Hangar / Starfighter Nav.
 2. One Marine operator/class.
-3. Manual pulse rifle and automatic shoulder-mounted turret.
-4. Overwatch as a free extra reaction-shot ability.
-5. Fire Discipline as the first Marine passive-tree theme.
-6. One temporary run-mod family.
-7. One station foothold room with damaged systems and a sector map.
-8. One station-based proof-of-concept mission map about the size of a current Shattered map.
-9. One starfighter objective that unlocks random external mission options.
-10. One alert/swarm escalation model.
-11. One fixed capsule station and one extraction point.
-12. One default injury/recovery rule.
+3. Starter Armory access.
+4. Manual pulse rifle and automatic shoulder-mounted turret.
+5. Overwatch as a free extra reaction-shot ability.
+6. Fire Discipline as the first Marine passive-tree theme.
+7. One temporary run-mod family.
+8. One station foothold room with damaged systems and a sector map.
+9. One station-based proof-of-concept mission map about the size of a current Shattered map.
+10. One starfighter objective that unlocks random external mission options.
+11. One alert/swarm escalation model.
+12. One fixed capsule station and one extraction point.
+13. One default injury/recovery rule.
 
 This should be small enough to implement in the Shattered-derived codebase while proving that Failstate 0 is its own game.
