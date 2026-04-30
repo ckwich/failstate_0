@@ -70,9 +70,19 @@ A run begins at the station:
 
 The run should not feel like a straight 25-floor descent. It should feel like one operation site with sectors, objectives, branches, pressure, and extraction choices.
 
+## Opening Arc And Starfighter Gate
+
+The player begins in a damaged escape pod and navigates to an airlock on the derelict station. This opening sequence is the controlled tutorial space. It should teach movement, active weapon use, passive weapon ticks, early enemies, basic loot search, the first temporary weapon mod, the first passive skill point, abilities, and gear slots in small playable beats.
+
+The tutorial ends when the player secures a foothold room on the station. This room becomes the first base space: partially powered, barely safe, and full of damaged systems that need extracted resources before they can be repaired. It should include a station map that shows inaccessible sectors so the player can see the shape of future base progression.
+
+A short narrative scene should then identify the next strategic objective: a docked starfighter elsewhere on the station. The ship matters because its navigation and scan systems can reveal salvage locations and external mission spaces. Between the foothold room and the ship is an alien-infested station route that forms the first post-tutorial mission.
+
+The first post-tutorial mission is to fight through that more dangerous station section, reach the docked starfighter, secure it, and bring its nav system online. Once the starfighter is recovered, the game opens into the broader extraction loop with random mission options.
+
 ## Station And Base Progression
 
-The base is a small abandoned space station. The tutorial can start with clearing the first station sector, restoring essential systems, and establishing the station as home.
+The base is a small abandoned space station. The tutorial starts with reaching the station from the escape pod, clearing the first viable foothold room, restoring enough essential systems to survive, and establishing the station as home.
 
 The station is both the meta-progression board and the long-term fiction anchor. Repaired sectors can include command, fabrication, armory, medbay, comms, hangar, research, containment, reactor, habitation, hydroponics, and black-box archive.
 
@@ -247,18 +257,21 @@ Important source constraints from the mapping pass:
    Resources should feed crafting, passive tree points, base construction, and other systems where they make mechanical sense. Exact names and conversion rules still need a focused design pass.
 
 4. The tutorial mission is the initial station-clearing environment.
-   The first post-tutorial mission should push through another, more dangerous part of the station toward a docked starfighter. Recovering or securing that starfighter should become the narrative/mechanical bridge to random mission options going forward.
+   The player starts in an escape pod, reaches a station airlock, learns core systems, secures a foothold room, sees damaged base systems and inaccessible station sectors, then gets pointed toward the docked starfighter.
 
-5. Manual and automatic weapons should be distinct families.
+5. The first post-tutorial mission is the starfighter gate.
+   The player fights through an alien-infested station route to the docked starfighter. Securing the ship and using its navigation system opens random external mission options.
+
+6. Manual and automatic weapons should be distinct families.
    Players should be able to equip two weapons, and the chosen pair should strongly inform build identity.
 
-6. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
+7. The proof-of-concept mission map can be about the size of a current Shattered Pixel Dungeon map.
    This is a scope control for the PoC, not a reversal of the long-term goal for larger sector-based mission sites.
 
-7. Default operator injury should temporarily bench an operator for one to three runs.
+8. Default operator injury should temporarily bench an operator for one to three runs.
    There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
 
-8. Deployable capsules should require a real commitment.
+9. Deployable capsules should require a real commitment.
    They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
 
 ## Remaining Open Questions
@@ -266,21 +279,22 @@ Important source constraints from the mapping pass:
 1. What is the first operator's identity, weapon affinity, and passive-tree theme?
 2. What are the first two weapon families, and which one is manual versus automatic?
 3. What resources exist in the first station economy, and which systems consume each one?
-4. What exactly happens in the post-tutorial starfighter mission?
-5. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
-6. How large should deployable capsule capacity be relative to normal inventory?
+4. What should the consecutive-operator-use pressure meter be called, and how should it interact with injury recovery?
+5. How large should deployable capsule capacity be relative to normal inventory?
 
 ## Next Recommended Design Slice
 
 Design the first playable vertical slice:
 
-1. One station starter sector.
+1. One escape-pod-to-airlock tutorial path.
 2. One operator.
 3. Two equipped weapon families, one manual and one automatic.
 4. One temporary run-mod family.
-5. One station-based proof-of-concept mission map about the size of a current Shattered map.
-6. One alert/swarm escalation model.
-7. One fixed capsule station and one extraction point.
-8. One default injury/recovery rule.
+5. One station foothold room with damaged systems and a sector map.
+6. One station-based proof-of-concept mission map about the size of a current Shattered map.
+7. One starfighter objective that unlocks random external mission options.
+8. One alert/swarm escalation model.
+9. One fixed capsule station and one extraction point.
+10. One default injury/recovery rule.
 
 This should be small enough to implement in the Shattered-derived codebase while proving that Failstate 0 is its own game.
