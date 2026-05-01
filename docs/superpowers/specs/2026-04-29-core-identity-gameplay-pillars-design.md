@@ -623,6 +623,95 @@ The starter batch of external leads should be:
 
 Later services like Scanner Array, Fabricator Bay, Market Beacon, Research Lab, and Capsule Launch System should modify this loop instead of replacing it. Scanner Array improves choice and preview quality. Fabricator Bay turns found blueprints and salvage into deeper gear options. Market Beacon gives a costly barter relief valve for surplus resources. Research Lab makes rare samples meaningful. Capsule Launch System gives players more tools for banking value mid-run.
 
+### Industrial Wreckage Mission
+
+Industrial Wreckage is the first concrete external mission and should prove the loop without asking the player to parse the full mission ecosystem yet. It is a broken freighter, cargo spine, machine bay, or station-service wreck found near the abandoned station. The run should feel colder and more exposed than the internal station clears: the player is outside the home structure, the starfighter is the only reliable way back, and every noisy salvage action risks waking up something in the metal.
+
+The first implementation should use the broken freighter-spine version. It has the cleanest teaching shape: a readable critical route, one unlockable return loop, and a few tempting branches that make the player weigh inventory space, alert pressure, and extraction timing.
+
+Critical route:
+
+1. Docking Clamp
+   Entry and exfil zone. The starfighter clamps to a torn service hatch. Early loot is light and safe enough to reinforce that external missions are not instantly lethal.
+
+2. Breach Corridor
+   First narrow combat space. A collapsed hallway, cracked panels, and small loot fixtures introduce the idea that external sites are navigable wrecks rather than dungeon floors.
+
+3. Cargo Spine
+   The main mid-map lane. It should contain stacked cargo, broken loaders, sealed crates, and alternate sight lines so the player starts thinking about ranged lanes, cover, and noisy looting.
+
+4. Machine Bay
+   The deepest required room and the best normal salvage zone. This is where the mission pressure peaks through heavier fixtures, more salvage choices, and the first real chance of overcommitting.
+
+5. Aft Service Lock
+   The far-end objective and return-loop unlock. Opening it creates a shorter route back toward the Docking Clamp, turning a long retreat into a tense but readable extraction path.
+
+6. Exfil
+   Default exfil is the Docking Clamp. The Aft Service Lock should not be a second free exit at first; it is a route shortcut or pressure valve that teaches route control without removing the extraction decision.
+
+Optional branches:
+
+1. Sealed Freight Hold
+   A Circuitry-heavy side room with cargo scanners, control boxes, and medium-value salvage. It can be opened with a found access token, security-panel bypass, or loud forced entry. Forced entry should spike noise or alert, making stealth and tool choices matter without requiring a full stealth system yet.
+
+2. Machine Part Bay
+   A small branch off the Machine Bay with one bulky high-value salvage item, working name `Industrial Actuator`. Carrying it should meaningfully strain inventory or movement planning. The point is not a mandatory quest objective; it is the first clear "I can probably get rich if I survive the walk back" temptation.
+
+3. Collapsed Crew Nook
+   A low-risk narrative and light-loot pocket. It can contain a short log, personal locker, med tin, or damaged handheld. This should give the external world texture without turning the first repeatable mission into a story branch.
+
+Primary salvage should be Scrap Alloy. Common fixtures include hull plates, loader arms, cargo braces, torn conduit, machine housings, and heavy scrap crates. These should often be bulky or slow to harvest, so Scrap Alloy feels physically different from picking up small loot.
+
+Secondary salvage should be Circuitry. Sources include cracked control boxes, cargo scanner boards, loader logic cores, door controllers, cable junctions, and damaged sensor packs. Circuitry should be lighter and easier to carry than Scrap Alloy but less abundant.
+
+Example field items for the first pass:
+
+1. `Hull Plate Bundle`
+   Bulky Scrap Alloy salvage from torn hull sections.
+
+2. `Loader Servo`
+   Medium Scrap Alloy / Circuitry salvage from broken cargo machinery.
+
+3. `Cracked Scanner Board`
+   Circuitry salvage from freight scanners and control boxes.
+
+4. `Cable Spool`
+   Light Circuitry-adjacent salvage, useful as an early flexible item.
+
+5. `Industrial Actuator`
+   Bulky optional-objective salvage from Machine Part Bay, high value but hard to extract.
+
+6. `Sealed Freight Canister`
+   Medium sealed container from the Freight Hold, opened or processed at base for mixed Scrap Alloy and Circuitry.
+
+Looting pressure should teach that revealing and harvesting items spends turn ticks. Small containers are quick. Heavy fixtures take longer, create noise, or both. The player should be able to leave with a modest haul quickly, but the best value should sit behind time-consuming salvage, locked containers, or bulky carry decisions.
+
+Alert and swarm behavior should be simple in this first external mission. Industrial Wreckage has a low baseline danger band, but noise raises pressure. Forced doors, heavy salvage extraction, broken machinery, and optional-objective pickup should add alert. At low alert, enemies patrol or wake slowly. At mid alert, vents and side halls produce small reinforcements. At high alert, the mission starts pushing the player back toward exfil through repeated small waves rather than a single boss event.
+
+Enemies should be lighter than Hangar but more persistent:
+
+1. Scavenger Dronebug
+   Small fast melee alien that moves through cargo lanes and punishes standing still while looting.
+
+2. Hull Crawler
+   Ambush enemy that can emerge from vents, ceiling gaps, or torn hull seams after noise events.
+
+3. Nesting Worker
+   Tougher machine-bay enemy with modest armor or knockback resistance. It should make the deepest room feel different without becoming a miniboss.
+
+4. Loose Security Drone
+   Rare optional enemy near the Sealed Freight Hold. It previews later security and hacking play without making Industrial Wreckage an Armory repeat.
+
+Hazards should be readable and tactical rather than puzzle-heavy: sparking panels, unstable cargo stacks, exposed floor gaps, magnetic crane sweeps, and damaged pressure doors. A few hazards can be used against enemies, but the first pass should prioritize clear combat/loot decisions over elaborate environmental solving.
+
+Capsule placement should be off the safest path. The best first layout puts a fixed capsule station either inside the Sealed Freight Hold or just beyond Machine Part Bay. Banking loot should require a detour, a noise risk, or a short holdout. The capsule should have limited capacity, making the first question practical: send back the bulky score, the compact Circuitry, or a balanced bundle?
+
+Success means the operator extracts with salvage and the station processes it into Scrap Alloy, Circuitry, and possibly progress against pinned station projects. Partial success is valid: a small early haul still teaches the loop. Failure consumes or degrades the lead, loses unsecured loot and temporary mods, may wound or bench the operator, and advances timed station projects. Capsuled loot survives, and scanned intel from branches can remain as a light consolation.
+
+Station assessment after first successful Industrial Wreckage extraction should emphasize the loop, not a giant story beat. Working draft:
+
+> The wreck is picked clean enough to matter. Not clean, not safe, not finished, but enough. The station has metal in its stores now, and that means tomorrow has options.
+
 ## Loot Security, Capsules, And Failure
 
 Loot has three states:
@@ -719,6 +808,9 @@ Important source constraints from the mapping pass:
 16. The first external mission selector should start with three unstable destination leads.
     Each lead should advertise estimates rather than exact payouts: site type, dominant and secondary salvage families, danger band, map pressure style, optional objective hint, fixed capsule chance, and special find chance. The opening batch should be Industrial Wreckage, Emergency Power Relay, and Quarantine Med-Bay Fragment.
 
+17. Industrial Wreckage should be the first fully designed external mission.
+    The first pass should use a broken freighter-spine layout with Docking Clamp, Breach Corridor, Cargo Spine, Machine Bay, Aft Service Lock, and a return-loop extraction path. It should emphasize Scrap Alloy, secondary Circuitry, bulky salvage decisions, noisy fixture harvesting, a Sealed Freight Hold, a Machine Part Bay with an `Industrial Actuator`, and an off-path fixed capsule opportunity.
+
 ## Remaining Open Questions
 
 1. What exact numeric costs, reward amounts, salvage sizes, and processing ratios should the first station projects use?
@@ -728,14 +820,14 @@ Important source constraints from the mapping pass:
 
 ## Next Recommended Design Slice
 
-Design the first external mission map, Industrial Wreckage:
+Design the second external mission map, Emergency Power Relay:
 
 1. Critical path, branches, and exfil route.
-2. Lootable fixtures and salvage items for Scrap Alloy and Circuitry.
-3. Optional bulky machine-part objective or sealed freight hold.
-4. Alert, swarm, and noise behavior for the first external mission.
-5. Enemy and hazard set for wreckage spaces.
-6. Capsule opportunities and extraction decisions.
-7. Post-run station processing and project results.
+2. How Power Cells feel different from Scrap Alloy as loot and mission motivation.
+3. Relay restart optional objective and its alert spike, noise burst, or timed hazard escalation.
+4. Live-conduit, hot-floor, arcing-panel, and damaged-capacitor hazards.
+5. Enemy set that rewards movement and positioning rather than bulky-loot greed.
+6. Capsule opportunity placement and whether power instability affects capsule use.
+7. Post-run station processing and project results for Power Cell-heavy hauls.
 
-This slice should make the first external run prove the core loop: choose a resource need, enter a resource-biased site, loot under pressure, decide when to leave, and process salvage into station progress.
+This slice should make the second external run contrast with Industrial Wreckage: less bulky salvage greed, more environmental danger, and a clearer reason to choose missions based on current station needs.
