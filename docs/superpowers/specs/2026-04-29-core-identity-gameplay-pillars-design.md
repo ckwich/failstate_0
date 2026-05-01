@@ -566,24 +566,62 @@ Partial success has two useful states. If the player reaches the starfighter but
 
 Failure means unsecured loot and temporary run mods are lost. If the player dies after discovering the missing module, the mission can restart with the ship known but the module still unrecovered. If the player dies while carrying the module, the module is not banked; the recovery branch must be challenged again.
 
-The immediate post-mission choice should be a small destination set, not the full external game all at once. The first screen can offer three resource-biased leads such as:
-
-1. Industrial wreckage
-   High Scrap Alloy and Circuitry, lower combat pressure.
-
-2. Emergency power relay
-   High Power Cells, more environmental hazards.
-
-3. Quarantine med-bay fragment
-   High Biomed Supplies with riskier enemies and early Xeno Sample hints.
-
-Later station services can improve lead quality, preview risk, add more choices, and reveal special sites. For the first unlock, the important lesson is simple: the player can now choose missions based on what the station needs.
+The immediate post-mission choice should be a small destination set, not the full external game all at once. It should hand the player a few unstable, resource-biased leads, then let later station services improve lead quality, preview risk, add more choices, and reveal special sites. For the first unlock, the important lesson is simple: the player can now choose missions based on what the station needs.
 
 The first Hangar project should be `Install Nav Module`: a keystone completion that uses the recovered `Nav Module` plus Power Cells, Circuitry, Scrap Alloy, and optional direct installation from items like `Dock Manifest Shard`, `Power Coupler`, or `Sensor Gimbal`. In the mission fiction, this happens at the starfighter; on the station board, it marks Hangar / Starfighter Nav as restored.
 
 Station assessment text should explicitly signal that the real loop has opened. Working draft:
 
 > The ship can see past the station now. The map is ugly, incomplete, and full of bad choices, which makes it the best news we have had since impact.
+
+### External Mission Selection And Resource Targeting
+
+The first repeatable external loop should begin as a three-lead navigation screen, not a full star map. The player has repaired the starfighter enough to reach nearby debris, derelict fragments, and station-adjacent hazards, but they are still operating with bad sensors, limited fuel, and incomplete charts.
+
+Each lead should show useful estimates rather than exact payouts:
+
+1. Site type and working name
+   The player should understand the fiction of the site before choosing it: wreckage, relay, med-bay fragment, cargo drift, signal cache, and so on.
+
+2. Dominant salvage family
+   The main reason to go there. Opening leads should point toward Scrap Alloy, Power Cells, or Biomed Supplies.
+
+3. Secondary salvage family
+   A meaningful supporting reward that keeps imperfect choices useful. Opening leads should commonly pair Scrap Alloy with Circuitry, Power Cells with Circuitry, and Biomed Supplies with Data Cores or rare Xeno Sample hints.
+
+4. Danger band
+   A broad risk estimate such as low, standard, high, or unstable. This should remain readable, not spreadsheet-heavy.
+
+5. Map pressure style
+   The main thing that makes the site tense: lighter combat, environmental hazards, infection pressure, narrow routes, turret/security pressure, or swarm-prone open spaces.
+
+6. Optional objective hint
+   A short clue that the site contains a valuable branch, such as a bulky machine part, sealed freight hold, relay restart, medical storage, or sample case.
+
+7. Fixed capsule chance
+   Whether the site may contain a fixed loot capsule location, and whether that capsule is likely to be on-path, off-path, or deep in an optional branch.
+
+8. Special find chance
+   A broad note that the site may contain blueprints, project components, rare salvage, lore logs, or other nonstandard finds.
+
+Station projects can be pinned before launch. A pinned project should highlight leads that are likely to produce useful salvage, but it should not guarantee exact results. The important player decision is, "Which bad option best serves what I am trying to build?"
+
+Leads should rotate or expire after deployment. Early on, this can be simple: after a mission launches, the unchosen leads degrade or refresh, and the chosen lead is consumed. Later station services can preserve leads, improve scouting accuracy, increase lead count, reveal hidden branches, or bias searches toward a needed resource family.
+
+External mission failure should feel harsher than internal station-sector failure because the player is now leaving home. Unsecured loot and temporary mods are lost, the deployed lead expires or degrades, timed station projects tick forward, and the operator may be wounded or benched. Capsuled loot still survives. Partial scanned intel may survive as a small consolation, especially if the player reached an objective, scanned a branch, or saw a special container before failing.
+
+The starter batch of external leads should be:
+
+1. Industrial Wreckage
+   Dominant salvage is Scrap Alloy, with Circuitry as the common secondary family. The site is a broken freighter, cargo spine, machine bay, or station-service wreck. It should have the lowest combat pressure of the first three options, but bulky loot, noisy containers, collapsed paths, and salvage-size decisions should make extraction tense. Optional objectives can include a bulky machine part, sealed freight hold, or heavy salvage crate that strains inventory and route planning.
+
+2. Emergency Power Relay
+   Dominant salvage is Power Cells, with Circuitry as the common secondary family. The site is an unstable relay node or battery platform with live conduits, arcing panels, hot floors, damaged capacitors, and restartable equipment. Combat can be moderate, but the hazards should make positioning matter. The signature optional objective is restarting a relay node for bonus Power Cells while causing an alert spike, noise burst, or timed hazard escalation.
+
+3. Quarantine Med-Bay Fragment
+   Dominant salvage is Biomed Supplies, with Data Cores and early Xeno Sample hints as secondary finds. The site is contaminated medical wreckage with sealed storage, quarantine doors, infected bodies, hazardous samples, and stronger enemy pressure. It should be riskier than the other two opening leads. Optional objectives can include a sealed medical storage room, dangerous sample case, or corrupted patient archive that previews later Research Lab and Medbay needs.
+
+Later services like Scanner Array, Fabricator Bay, Market Beacon, Research Lab, and Capsule Launch System should modify this loop instead of replacing it. Scanner Array improves choice and preview quality. Fabricator Bay turns found blueprints and salvage into deeper gear options. Market Beacon gives a costly barter relief valve for surplus resources. Research Lab makes rare samples meaningful. Capsule Launch System gives players more tools for banking value mid-run.
 
 ## Loot Security, Capsules, And Failure
 
@@ -676,7 +714,10 @@ Important source constraints from the mapping pass:
    There should also be pressure against using the same operator indefinitely. The current working idea is a growing consecutive-use pressure meter, currently unnamed, where repeated use of the same operator makes missions incrementally harder or more dangerous.
 
 15. Deployable capsules should require a real commitment.
-   They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
+    They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
+
+16. The first external mission selector should start with three unstable destination leads.
+    Each lead should advertise estimates rather than exact payouts: site type, dominant and secondary salvage families, danger band, map pressure style, optional objective hint, fixed capsule chance, and special find chance. The opening batch should be Industrial Wreckage, Emergency Power Relay, and Quarantine Med-Bay Fragment.
 
 ## Remaining Open Questions
 
@@ -687,14 +728,14 @@ Important source constraints from the mapping pass:
 
 ## Next Recommended Design Slice
 
-Design the first external mission-selection and resource-targeting loop:
+Design the first external mission map, Industrial Wreckage:
 
-1. How many destination leads the first nav screen should offer.
-2. What information each lead reveals: dominant salvage family, danger, map type, optional objective, fixed capsule chance, and special-resource chance.
-3. The first three external mission archetypes and their resource identities.
-4. How station projects request specific resources and push the player toward targeted runs.
-5. How random choice, player agency, and resource farming avoid becoming spreadsheet-first.
-6. How external mission failure differs from internal station-sector failure.
-7. How later services like Scanner Array, Fabricator Bay, and Market Beacon improve or modify the mission pool.
+1. Critical path, branches, and exfil route.
+2. Lootable fixtures and salvage items for Scrap Alloy and Circuitry.
+3. Optional bulky machine-part objective or sealed freight hold.
+4. Alert, swarm, and noise behavior for the first external mission.
+5. Enemy and hazard set for wreckage spaces.
+6. Capsule opportunities and extraction decisions.
+7. Post-run station processing and project results.
 
-This slice should turn the Hangar unlock into the repeatable game loop: choose a lead, prepare a loadout, enter, loot, decide when to leave, process salvage, and push station projects forward.
+This slice should make the first external run prove the core loop: choose a resource need, enter a resource-biased site, loot under pressure, decide when to leave, and process salvage into station progress.
