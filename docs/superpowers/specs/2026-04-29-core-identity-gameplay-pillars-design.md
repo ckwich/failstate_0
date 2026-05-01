@@ -90,7 +90,7 @@ External missions should only become possible after one tutorial mission plus th
    The second internal station clear. The player opens the Armory, making loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades available before the broader extraction game begins.
 
 4. Hangar / Starfighter Nav
-   The first major keystone operation. The player fights through a more dangerous alien-infested station route to the Hangar, reaches the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation/scanning system online.
+   The first major keystone operation. The player fights through a more dangerous alien-infested station route to the Hangar, reaches the docked starfighter, discovers that the ship's `Nav Module` is missing, opens a new branch to recover it, installs it in the ship, and brings the navigation/scanning system online.
 
 Once the Hangar / Starfighter Nav service is recovered, the game opens into the broader extraction loop with external mission options, random run choices, and targeted resource farming.
 
@@ -168,7 +168,7 @@ The station board should reveal function before full complexity. Early sectors t
 | Foothold / Command Nook | First safe base room | Scrap Alloy, Circuitry, Power Cells | Tutorial reward plus basic repairs | Stash, project board, sector map, emergency lights, damaged system readouts, first repair choices |
 | Life Support / Hab | First internal clear | Biomed Supplies, Power Cells, Circuitry, Scrap Alloy | Early internal clear plus basic/timed repairs | Breathable/stable station area, bunks, safer recovery fiction, first timed repair, broader resource-needs tutorial |
 | Armory | Second internal clear | Tactical Materiel, Scrap Alloy, Circuitry, Power Cells | Early internal clear plus basic repairs | Loadout editing, ammo reserve, weapon swapping, weapon maintenance, weapon-focused upgrade hooks |
-| Hangar / Starfighter Nav | First keystone and external-loop gate | `Nav Core`, Power Cells, Circuitry, Scrap Alloy, Data Cores | Keystone recovery mission | External mission list, random mission choices, targeted resource farming, starfighter navigation/scanning fiction |
+| Hangar / Starfighter Nav | First keystone and external-loop gate | `Nav Module`, Power Cells, Circuitry, Scrap Alloy, Data Cores | Keystone recovery mission | External mission list, random mission choices, targeted resource farming, starfighter navigation/scanning fiction |
 | Fabricator Bay | First crafting keystone after the loop opens | `Fabricator Matrix`, Scrap Alloy, Circuitry, Power Cells, Data Cores | Keystone recovery mission | Weapon chassis crafting, station parts, deployables, first durable gear-crafting decisions |
 | Comms / Scanner Array | Early targeting keystone | `Signal Lens` or `Scanner Mast`, Circuitry, Data Cores, Power Cells | Keystone recovery mission | Mission previews, resource-targeted scanning, special-site leads, better routing information |
 | Medbay / Autodoc | Midgame survival service | `Autodoc Core`, Biomed Supplies, Circuitry, Power Cells | Keystone recovery mission | Faster wound recovery, injury treatment, medical consumables, recovery-focused projects |
@@ -183,7 +183,7 @@ The first four playable station beats should stay deliberately legible:
 1. Foothold asks for small amounts of Scrap Alloy, Circuitry, and Power Cells so the player sees damaged systems turn into base functions.
 2. Life Support / Hab makes Biomed Supplies matter and introduces the idea that some repairs can take one or more runs to finish.
 3. Armory makes Tactical Materiel matter and turns the Marine's combat kit into a managed loadout instead of fixed tutorial equipment.
-4. Hangar / Starfighter Nav introduces the first named recovery component, `Nav Core`, and proves that keystone missions permanently expand the run menu.
+4. Hangar / Starfighter Nav introduces the first named recovery component, `Nav Module`, and proves that keystone missions permanently expand the run menu.
 
 Opening resources should be paid into projects, not carried as detailed stacks the player manually sorts during a run. Field loot should remain flavorful and specific; extracted salvage should usually be processed at the base into broad station resources, direct project installation, analysis output, or storage.
 
@@ -196,7 +196,7 @@ Each keystone service should require one unique mission component plus normal re
 The current keystone service set is:
 
 1. Hangar / Starfighter Nav
-   Unlocks external mission selection, random run options, and broader resource farming. Special mission component: `Nav Core`, recovered from the docked starfighter mission.
+   Unlocks external mission selection, random run options, and broader resource farming. Special mission component: `Nav Module`, recovered from the newly opened avionics branch of the docked starfighter mission.
 
 2. Fabricator Bay
    Unlocks real gear crafting, weapon chassis crafting, deployables, and station parts. Special mission component: `Fabricator Matrix`, recovered from an industrial or maintenance sector.
@@ -478,6 +478,113 @@ Station assessment text should point toward the Hangar as the next major gate. W
 
 > Armory access is ours. Most of the good stock is wrecked or missing, but the racks, lockers, and ammo press give us enough to choose how we leave the station next time. The Hangar still looks ugly.
 
+### Hangar / Starfighter Nav Mission Design
+
+The third internal mission should be `Hangar / Starfighter Nav`, framed as the first true keystone operation. It should be the moment the opening arc stops pretending to be only a station-repair game and reveals the broader extraction loop.
+
+The mission's key trick is that reaching the starfighter is not enough. The player fights to the ship, powers enough of it to inspect the cockpit, discovers that the `Nav Module` is missing, then has to push through a newly opened branch to recover the module and bring it back. The `Nav Module` is the first special recovery component: it is not a normal processed resource, not salvage to dismantle, and not a generic Data Core. It is a named keystone component that permanently unlocks a new station capability.
+
+The core objective is to leave the repaired Armory/Hab side of the station, fight through the infested Hangar access route, reach the docked starfighter, discover the missing navigation module, recover the `Nav Module` from a newly opened branch, return to the ship, install it, and choose the first external mission lead by desired salvage/resource type.
+
+The first proof-of-concept layout can stay close to current Shattered map size, but should feel more like a two-act operation than a straight clear:
+
+`Armory Gate -> Cargo Tram Hall -> Hangar Overlook -> Docking Gantry -> Starfighter Cockpit -> Avionics Branch -> Nav Module Cache -> Return To Starfighter`
+
+The critical path should be readable:
+
+1. Fight to the Hangar
+   The player advances through a more heavily infested route than Life Support or Armory. The level should show that the infestation is concentrated around movement infrastructure: cargo doors, gantries, vents, tram rails, and docking seals.
+
+2. Reach the starfighter
+   The ship is visible before it is usable. The player should get the emotional beat of "there it is" before the system denies full access.
+
+3. Discover the missing module
+   Interacting with the cockpit or nav cradle should reveal that the navigation system can boot, but the `Nav Module` has been removed or torn out. This should open an otherwise sealed avionics/security branch and raise alert because the ship's diagnostics, lights, and bay systems wake up.
+
+4. Recover the `Nav Module`
+   The newly opened branch is a focused recovery route. The module should be bulky or fragile enough to matter, but not so cumbersome that the first keystone becomes inventory management misery.
+
+5. Return and install
+   Bringing the module back to the starfighter should create the first real return-leg pressure. The player is carrying the thing that opens the game; swarms should make that feel earned.
+
+6. Choose the first external lead
+   Once the module is installed, the starfighter nav/scanner UI should show a small set of destination leads biased toward different broad resource needs. This is the first version of "choose location to get desired resources."
+
+Optional branches should reinforce ship repair and resource targeting:
+
+1. Cargo manifest terminal
+   Contains `Dock Manifest Shard`, `Route Cache`, or `Old Transponder Log`. These lightly teach Data Cores and can preview which first external leads skew toward Scrap Alloy, Circuitry, Power Cells, Biomed Supplies, or Tactical Materiel.
+
+2. Fuel service alcove
+   Contains `Fuel Cell Rack`, `Power Coupler`, `Coolant Hose`, or `Charge Regulator`. These support Power Cells and ship-repair fiction.
+
+3. EVA locker
+   Contains `Sealant Patch Kit`, `Vac Suit Plate`, `Mag Boot Clamp`, or `Emergency Beacon`. These support Scrap Alloy, Biomed Supplies, and later external mission survival hooks.
+
+4. Drone/maintenance bay
+   Contains `Servo Armature`, `Docking Clamp Gear`, `Sensor Gimbal`, or `Burnt Control Board`. These support Circuitry and future deployable/crafting hooks without turning drones into starter companions.
+
+5. Infested cargo pocket
+   Contains high-value mixed salvage and optional early Xeno Samples. It should sit off the clean route and become much riskier after the cockpit diagnostic wakes the bay.
+
+The `Nav Module` recovery branch should feel like the first special-resource lesson:
+
+1. The module is a unique keystone component, not a stackable resource.
+2. It occupies a mission-objective slot or bulky carry state rather than normal salvage space.
+3. It cannot be dismantled, traded, or used for another project.
+4. It must be returned to the starfighter, not merely extracted to the station stash.
+5. If the player extracts after finding the ship but before installing the module, any normal extracted salvage is kept, but the Hangar / Starfighter Nav service remains locked.
+
+The alert and swarm pressure should be the strongest opening-arc escalation:
+
+1. Turn ticks and searches raise alert as before.
+2. Opening cargo doors, waking ship diagnostics, forcing hangar shutters, and removing the `Nav Module` raise alert in clear jumps.
+3. Low alert uses familiar melee aliens and lane pressure.
+4. Medium alert adds vent/cargo-spawn packs and enemies cutting across gantries.
+5. High alert should threaten the return to the starfighter with a focused swarm, blocked side passage, or temporary hazard at the docking gantry.
+
+The enemy and hazard set should widen the combat language without overloading the first slice:
+
+1. Small fast melee alien
+   Still teaches spacing and shoulder-turret value.
+
+2. Armored breach variant
+   Guards the Docking Gantry or Nav Module Cache and rewards manual focus fire.
+
+3. Leaper or pouncer variant
+   First appears in the Hangar where long sightlines, railings, and cargo lanes give it readable attack setup. It pressures the player to reposition rather than simply kite backward.
+
+4. Vent crawler pack
+   Appears after diagnostics or module removal, making the return leg feel different from the approach.
+
+5. Hangar hazards
+   Cargo door crushers, sparking docking clamps, decompression warning tiles, fuel leaks, and broken gantry gaps can shape movement without becoming a full environmental-puzzle mission.
+
+Success means the `Nav Module` is installed in the starfighter and the player extracts or completes the mission from the ship. The station board unlocks Hangar / Starfighter Nav, external mission selection, random destination leads, targeted salvage/resource farming, and the first fiction that the station can reach beyond itself.
+
+Partial success has two useful states. If the player reaches the starfighter but does not recover the module, the ship is discovered and the avionics branch can remain known/open on retry. If the player recovers normal salvage but does not install the `Nav Module`, the salvage is kept on extraction, but external missions remain locked.
+
+Failure means unsecured loot and temporary run mods are lost. If the player dies after discovering the missing module, the mission can restart with the ship known but the module still unrecovered. If the player dies while carrying the module, the module is not banked; the recovery branch must be challenged again.
+
+The immediate post-mission choice should be a small destination set, not the full external game all at once. The first screen can offer three resource-biased leads such as:
+
+1. Industrial wreckage
+   High Scrap Alloy and Circuitry, lower combat pressure.
+
+2. Emergency power relay
+   High Power Cells, more environmental hazards.
+
+3. Quarantine med-bay fragment
+   High Biomed Supplies with riskier enemies and early Xeno Sample hints.
+
+Later station services can improve lead quality, preview risk, add more choices, and reveal special sites. For the first unlock, the important lesson is simple: the player can now choose missions based on what the station needs.
+
+The first Hangar project should be `Install Nav Module`: a keystone completion that uses the recovered `Nav Module` plus Power Cells, Circuitry, Scrap Alloy, and optional direct installation from items like `Dock Manifest Shard`, `Power Coupler`, or `Sensor Gimbal`. In the mission fiction, this happens at the starfighter; on the station board, it marks Hangar / Starfighter Nav as restored.
+
+Station assessment text should explicitly signal that the real loop has opened. Working draft:
+
+> The ship can see past the station now. The map is ugly, incomplete, and full of bad choices, which makes it the best news we have had since impact.
+
 ## Loot Security, Capsules, And Failure
 
 Loot has three states:
@@ -548,7 +655,7 @@ Important source constraints from the mapping pass:
    It should support loadout identity, ammo handling, weapon swapping, and weapon-focused upgrades before the external mission loop begins. It is also the first place to teach locked doors, locked containers, security-panel bypasses, malfunctioning turret lanes, and quiet-versus-loud infiltration choices. Fabricator Bay is the real crafting keystone.
 
 8. The Hangar / Starfighter Nav mission is the external-extraction gate.
-   The player fights through an alien-infested station route to the docked starfighter, recovers the `Nav Core`, and brings the ship's navigation system online. Securing the ship opens random external mission options and targeted resource farming.
+   The player fights through an alien-infested station route to the docked starfighter, discovers the ship's `Nav Module` is missing, fights through a newly opened branch to recover it, installs it in the ship, and brings the navigation system online. Securing the ship opens random external mission options and targeted resource farming.
 
 9. Manual and automatic weapons should be distinct families.
    Players should be able to equip two weapons, and the chosen pair should strongly inform build identity. Marine's first-slice pair is manual pulse rifle plus automatic shoulder-mounted turret.
@@ -580,14 +687,14 @@ Important source constraints from the mapping pass:
 
 ## Next Recommended Design Slice
 
-Design the third internal mission and first keystone operation, Hangar / Starfighter Nav:
+Design the first external mission-selection and resource-targeting loop:
 
-1. Route from the secured Armory toward the docked starfighter.
-2. How the mission escalates beyond the base-builder illusion into the larger extraction loop.
-3. The `Nav Core` objective, starfighter systems, and post-mission external mission selection.
-4. First heavier swarm-spawn mechanics and alien-infested route pressure.
-5. Hangar-appropriate salvage, Data Core hooks, ship repair needs, and optional side rooms.
-6. Success, partial-success, failure, and post-run base states.
-7. Short station assessment text that opens random mission options and targeted resource farming.
+1. How many destination leads the first nav screen should offer.
+2. What information each lead reveals: dominant salvage family, danger, map type, optional objective, fixed capsule chance, and special-resource chance.
+3. The first three external mission archetypes and their resource identities.
+4. How station projects request specific resources and push the player toward targeted runs.
+5. How random choice, player agency, and resource farming avoid becoming spreadsheet-first.
+6. How external mission failure differs from internal station-sector failure.
+7. How later services like Scanner Array, Fabricator Bay, and Market Beacon improve or modify the mission pool.
 
-This mission should build on Armory by making the player feel prepared enough to leave the station, then proving the station is only the beginning.
+This slice should turn the Hangar unlock into the repeatable game loop: choose a lead, prepare a loadout, enter, loot, decide when to leave, process salvage, and push station projects forward.
