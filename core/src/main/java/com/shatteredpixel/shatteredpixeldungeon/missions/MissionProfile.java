@@ -71,8 +71,7 @@ public final class MissionProfile {
 		this.fixedCapsuleChance = requireChance(fixedCapsuleChance, "fixedCapsuleChance");
 		this.specialFindChance = requireChance(specialFindChance, "specialFindChance");
 		this.lockedBranchWeight = requireRange(lockedBranchWeight, 0, 10, "lockedBranchWeight");
-		this.fixtureWeights = new EnumMap<>(MissionFixtureTag.class);
-		this.fixtureWeights.putAll(Objects.requireNonNull(fixtureWeights, "fixtureWeights"));
+		this.fixtureWeights = copyFixtureWeights(fixtureWeights);
 	}
 
 	public String id() {
@@ -153,5 +152,25 @@ public final class MissionProfile {
 			throw new IllegalArgumentException(name + " must be between 0 and 1");
 		}
 		return value;
+	}
+
+	private static EnumMap<MissionFixtureTag, Integer> copyFixtureWeights(
+			EnumMap<MissionFixtureTag, Integer> fixtureWeights) {
+		Objects.requireNonNull(fixtureWeights, "fixtureWeights");
+
+		EnumMap<MissionFixtureTag, Integer> copy = new EnumMap<>(MissionFixtureTag.class);
+		long totalWeight = 0;
+		for (Map.Entry<MissionFixtureTag, Integer> entry : fixtureWeights.entrySet()) {
+			Integer weight = Objects.requireNonNull(entry.getValue(), "fixtureWeights value");
+			if (weight < 0) {
+				throw new IllegalArgumentException("fixtureWeights value must be non-negative");
+			}
+			totalWeight += weight;
+			copy.put(entry.getKey(), weight);
+		}
+		if (totalWeight <= 0) {
+			throw new IllegalArgumentException("fixtureWeights total must be greater than 0");
+		}
+		return copy;
 	}
 }

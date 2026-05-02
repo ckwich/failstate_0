@@ -24,7 +24,6 @@ package com.shatteredpixel.shatteredpixeldungeon.missions;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -143,6 +142,74 @@ public class MissionProfileTest {
 				0.08f,
 				2,
 				null));
+	}
+
+	@Test
+	public void constructorRejectsNullFixtureWeightValue() {
+		EnumMap<MissionFixtureTag, Integer> weights = fixtureWeights();
+		weights.put(MissionFixtureTag.SPECIAL_FIND, null);
+
+		assertThrows(NullPointerException.class, () -> new MissionProfile(
+				"null_fixture_weight_value",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.BRANCHING,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				6,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				weights));
+	}
+
+	@Test
+	public void constructorRejectsNegativeFixtureWeightValue() {
+		EnumMap<MissionFixtureTag, Integer> weights = fixtureWeights();
+		weights.put(MissionFixtureTag.SPECIAL_FIND, -1);
+
+		assertThrows(IllegalArgumentException.class, () -> new MissionProfile(
+				"negative_fixture_weight_value",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.BRANCHING,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				6,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				weights));
+	}
+
+	@Test
+	public void constructorRejectsAllZeroFixtureWeights() {
+		EnumMap<MissionFixtureTag, Integer> weights = fixtureWeights();
+		for (MissionFixtureTag tag : weights.keySet()) {
+			weights.put(tag, 0);
+		}
+
+		assertThrows(IllegalArgumentException.class, () -> new MissionProfile(
+				"all_zero_fixture_weights",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.BRANCHING,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				6,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				weights));
 	}
 
 	@Test
