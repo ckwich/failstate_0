@@ -23,12 +23,14 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Random;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -78,5 +80,39 @@ public class ExternalMissionLevelTest {
 				level.entrance(),
 				level.exit(),
 				level.exit()).valid);
+	}
+
+	@Test
+	public void throwsClearExceptionWhenRouteValidationCannotSucceed() {
+		Dungeon.seed = 1357913579L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		InvalidRouteMissionLevel level = new InvalidRouteMissionLevel();
+
+		try {
+			level.create();
+			fail("Expected external mission route validation failure");
+		} catch (IllegalStateException e) {
+			Random.popGenerator();
+			assertTrue(e.getMessage().contains("external mission route validation"));
+			assertTrue(level.routeValidationAttempts() > 1);
+			assertTrue(level.routeValidationAttempts() < 1000);
+		}
+	}
+
+	private static class InvalidRouteMissionLevel extends ExternalMissionLevel {
+
+		private int routeValidationAttempts;
+
+		@Override
+		protected boolean hasValidMissionRoute() {
+			routeValidationAttempts++;
+			return false;
+		}
+
+		private int routeValidationAttempts() {
+			return routeValidationAttempts;
+		}
 	}
 }

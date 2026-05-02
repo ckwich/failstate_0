@@ -44,8 +44,10 @@ import java.util.Objects;
 public class ExternalMissionLevel extends RegularLevel {
 
 	private static final String PROFILE = "profile";
+	private static final int MAX_BUILD_ATTEMPTS = 30;
 
 	private MissionProfile profile;
+	private int buildAttempts;
 
 	public ExternalMissionLevel() {
 		this(MissionProfiles.industrialWreckageFreighterSpine());
@@ -112,15 +114,20 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	@Override
 	protected boolean build() {
+		buildAttempts++;
 		boolean built = super.build();
 		if (!built) {
-			return false;
+			return retryOrFailRouteValidation();
 		}
 		buildFlagMaps();
-		return hasValidMissionRoute();
+		if (!hasValidMissionRoute()) {
+			return retryOrFailRouteValidation();
+		}
+		buildAttempts = 0;
+		return true;
 	}
 
-	private boolean hasValidMissionRoute() {
+	protected boolean hasValidMissionRoute() {
 		boolean[] walkable = BArray.or(passable, avoid, null);
 		MissionConnectivity.Result result = MissionConnectivity.inspect(
 				walkable,
@@ -129,6 +136,16 @@ public class ExternalMissionLevel extends RegularLevel {
 				exit(),
 				exit());
 		return result.valid;
+	}
+
+	private boolean retryOrFailRouteValidation() {
+		if (buildAttempts >= MAX_BUILD_ATTEMPTS) {
+			int failedAttempts = buildAttempts;
+			buildAttempts = 0;
+			throw new IllegalStateException("external mission route validation failed after "
+					+ failedAttempts + " build attempts for profile " + profile.id());
+		}
+		return false;
 	}
 
 	@Override
