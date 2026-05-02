@@ -31,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRo
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WornDartTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
@@ -95,12 +94,12 @@ public class ExternalMissionLevel extends RegularLevel {
 	@Override
 	protected Class<?>[] trapClasses() {
 		return new Class<?>[]{
-				AlarmTrap.class, ShockingTrap.class, SummoningTrap.class, WornDartTrap.class };
+				AlarmTrap.class, ShockingTrap.class, SummoningTrap.class };
 	}
 
 	@Override
 	protected float[] trapChances() {
-		return new float[]{1, 1, 1, 1};
+		return new float[]{1, 1, 1};
 	}
 
 	@Override
