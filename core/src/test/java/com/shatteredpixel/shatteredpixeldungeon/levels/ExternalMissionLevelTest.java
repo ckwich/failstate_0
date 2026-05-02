@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -34,6 +35,9 @@ import com.watabou.utils.Random;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.lang.reflect.Field;
+import java.util.ArrayDeque;
 
 public class ExternalMissionLevelTest {
 
@@ -87,6 +91,7 @@ public class ExternalMissionLevelTest {
 		Dungeon.seed = 1357913579L;
 		Dungeon.depth = 1;
 		Dungeon.branch = 2;
+		int initialGeneratorStackSize = generatorStackSize();
 
 		InvalidRouteMissionLevel level = new InvalidRouteMissionLevel();
 
@@ -94,11 +99,24 @@ public class ExternalMissionLevelTest {
 			level.create();
 			fail("Expected external mission route validation failure");
 		} catch (IllegalStateException e) {
-			Random.popGenerator();
 			assertTrue(e.getMessage().contains("external mission route validation"));
 			assertTrue(level.routeValidationAttempts() > 1);
 			assertTrue(level.routeValidationAttempts() < 1000);
 		}
+
+		assertEquals(initialGeneratorStackSize, generatorStackSize());
+
+		ExternalMissionLevel nextLevel = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		nextLevel.create();
+
+		assertTrue(nextLevel.length() > 0);
+		assertTrue(MissionConnectivity.inspect(
+				BArray.or(nextLevel.passable, nextLevel.avoid, null),
+				nextLevel.width(),
+				nextLevel.entrance(),
+				nextLevel.exit(),
+				nextLevel.exit()).valid);
 	}
 
 	private static class InvalidRouteMissionLevel extends ExternalMissionLevel {
@@ -113,6 +131,17 @@ public class ExternalMissionLevelTest {
 
 		private int routeValidationAttempts() {
 			return routeValidationAttempts;
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static int generatorStackSize() {
+		try {
+			Field generators = Random.class.getDeclaredField("generators");
+			generators.setAccessible(true);
+			return ((ArrayDeque<java.util.Random>) generators.get(null)).size();
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
 		}
 	}
 }

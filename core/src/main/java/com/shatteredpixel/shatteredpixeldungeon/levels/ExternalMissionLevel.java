@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -55,6 +56,18 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	public ExternalMissionLevel(MissionProfile profile) {
 		this.profile = Objects.requireNonNull(profile, "profile");
+	}
+
+	@Override
+	public void create() {
+		try {
+			super.create();
+		} catch (RouteValidationException e) {
+			Random.popGenerator();
+			buildAttempts = 0;
+			throw new IllegalStateException("external mission route validation failed after "
+					+ e.failedAttempts + " build attempts for profile " + profile.id(), e);
+		}
 	}
 
 	@Override
@@ -141,11 +154,18 @@ public class ExternalMissionLevel extends RegularLevel {
 	private boolean retryOrFailRouteValidation() {
 		if (buildAttempts >= MAX_BUILD_ATTEMPTS) {
 			int failedAttempts = buildAttempts;
-			buildAttempts = 0;
-			throw new IllegalStateException("external mission route validation failed after "
-					+ failedAttempts + " build attempts for profile " + profile.id());
+			throw new RouteValidationException(failedAttempts);
 		}
 		return false;
+	}
+
+	private static class RouteValidationException extends RuntimeException {
+
+		private final int failedAttempts;
+
+		private RouteValidationException(int failedAttempts) {
+			this.failedAttempts = failedAttempts;
+		}
 	}
 
 	@Override
