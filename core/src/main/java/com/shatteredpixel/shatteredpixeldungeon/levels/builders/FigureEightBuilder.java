@@ -29,6 +29,10 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 public class FigureEightBuilder extends RegularBuilder {
+
+	private static final int LOOP_CLOSURE_PLACEMENT_TRIES = 100;
+	private static final float[] ANGLE_FALLBACKS = new float[]{
+			0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 90f, -90f};
 	
 	//These methods allow for the adjusting of the shape of the loop
 	//by default the loop is a perfect circle, but it can be adjusted
@@ -156,7 +160,7 @@ public class FigureEightBuilder extends RegularBuilder {
 		for (int i = 1; i < firstLoop.size(); i++){
 			Room r = firstLoop.get(i);
 			targetAngle = startAngle + targetAngle( i / (float)firstLoop.size());
-			if (placeRoom(rooms, prev, r, targetAngle) != -1) {
+			if (placeRoomNearAngle(rooms, prev, r, targetAngle) != -1) {
 				prev = r;
 				if (!rooms.contains(prev))
 					rooms.add(prev);
@@ -168,10 +172,15 @@ public class FigureEightBuilder extends RegularBuilder {
 		
 		//FIXME this is still fairly chance reliant
 		// should just write a general function for stitching two rooms together in builder
+		int firstLoopClosurePlacements = 0;
 		while (!prev.connect(landmarkRoom)){
+
+			if (++firstLoopClosurePlacements > LOOP_CLOSURE_PLACEMENT_TRIES) {
+				return null;
+			}
 			
 			ConnectionRoom c = ConnectionRoom.createRoom();
-			if (placeRoom(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
+			if (placeRoomNearAngle(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
 				return null;
 			}
 			firstLoop.add(c);
@@ -184,7 +193,7 @@ public class FigureEightBuilder extends RegularBuilder {
 		for (int i = 1; i < secondLoop.size(); i++){
 			Room r = secondLoop.get(i);
 			targetAngle = startAngle + targetAngle( i / (float)secondLoop.size());
-			if (placeRoom(rooms, prev, r, targetAngle) != -1) {
+			if (placeRoomNearAngle(rooms, prev, r, targetAngle) != -1) {
 				prev = r;
 				if (!rooms.contains(prev))
 					rooms.add(prev);
@@ -196,10 +205,15 @@ public class FigureEightBuilder extends RegularBuilder {
 		
 		//FIXME this is still fairly chance reliant
 		// should just write a general function for stitching two rooms together in builder
+		int secondLoopClosurePlacements = 0;
 		while (!prev.connect(landmarkRoom)){
+
+			if (++secondLoopClosurePlacements > LOOP_CLOSURE_PLACEMENT_TRIES) {
+				return null;
+			}
 			
 			ConnectionRoom c = ConnectionRoom.createRoom();
-			if (placeRoom(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
+			if (placeRoomNearAngle(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
 				return null;
 			}
 			secondLoop.add(c);
@@ -257,6 +271,16 @@ public class FigureEightBuilder extends RegularBuilder {
 		}
 		
 		return rooms;
+	}
+
+	private float placeRoomNearAngle(ArrayList<Room> rooms, Room prev, Room next, float angle) {
+		for (float fallback : ANGLE_FALLBACKS) {
+			float placedAngle = placeRoom(rooms, prev, next, angle + fallback);
+			if (placedAngle != -1) {
+				return placedAngle;
+			}
+		}
+		return -1;
 	}
 	
 	@Override

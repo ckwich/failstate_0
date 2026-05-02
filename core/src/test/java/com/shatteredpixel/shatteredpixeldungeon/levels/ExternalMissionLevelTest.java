@@ -97,11 +97,11 @@ public class ExternalMissionLevelTest {
 
 		try {
 			level.create();
-			fail("Expected external mission route validation failure");
+			fail("Expected external mission generation failure");
 		} catch (IllegalStateException e) {
-			assertTrue(e.getMessage().contains("external mission route validation"));
+			assertTrue(e.getMessage().contains("external mission generation failed after 100 attempts"));
 			assertTrue(level.routeValidationAttempts() > 1);
-			assertTrue(level.routeValidationAttempts() < 1000);
+			assertTrue(level.routeValidationAttempts() <= 100);
 		}
 
 		assertEquals(initialGeneratorStackSize, generatorStackSize());

@@ -30,6 +30,8 @@ import java.util.ArrayList;
 
 //A builder that creates only branches, very simple and very random
 public class BranchesBuilder extends RegularBuilder {
+
+	private static final int MAIN_PATH_PLACEMENT_TRIES = 100;
 	
 	@Override
 	public ArrayList<Room> build(ArrayList<Room> rooms) {
@@ -67,18 +69,26 @@ public class BranchesBuilder extends RegularBuilder {
 			for (int j = 0; j < tunnels; j++){
 				ConnectionRoom t = ConnectionRoom.createRoom();
 				float result;
+				int tries = MAIN_PATH_PLACEMENT_TRIES;
 				do {
 					result = placeRoom(rooms, prev, t, Random.Float(360f));
-				} while (result == -1);
+				} while (result == -1 && --tries > 0);
+				if (result == -1) {
+					return null;
+				}
 				branchable.add(t);
 				rooms.add(t);
 				prev = t;
 			}
 
 			float result;
+			int tries = MAIN_PATH_PLACEMENT_TRIES;
 			do {
 				result = placeRoom(rooms, prev, r, Random.Float(360f));
-			} while (result == -1);
+			} while (result == -1 && --tries > 0);
+			if (result == -1) {
+				return null;
+			}
 			branchable.add(r);
 			mainPathRooms.remove(r);
 		}

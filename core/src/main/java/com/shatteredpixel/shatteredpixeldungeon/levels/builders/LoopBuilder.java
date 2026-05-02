@@ -30,6 +30,8 @@ import java.util.ArrayList;
 
 //A builder with one core loop as its primary element
 public class LoopBuilder extends RegularBuilder {
+
+	private static final int LOOP_CLOSURE_PLACEMENT_TRIES = 100;
 	
 	//These methods allow for the adjusting of the shape of the loop
 	//by default the loop is a perfect circle, but it can be adjusted
@@ -120,7 +122,12 @@ public class LoopBuilder extends RegularBuilder {
 		
 		//FIXME this is still fairly chance reliant
 		// should just write a general function for stitching two rooms together in builder
+		int closurePlacements = 0;
 		while (!prev.connect(entrance)){
+
+			if (++closurePlacements > LOOP_CLOSURE_PLACEMENT_TRIES) {
+				return null;
+			}
 			
 			ConnectionRoom c = ConnectionRoom.createRoom();
 			if (placeRoom(loop, prev, c, angleBetweenRooms(prev, entrance)) == -1){

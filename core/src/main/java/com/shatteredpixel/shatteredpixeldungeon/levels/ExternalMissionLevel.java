@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
+import com.shatteredpixel.shatteredpixeldungeon.levels.builders.GridBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.PrisonPainter;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -45,10 +47,11 @@ import java.util.Objects;
 public class ExternalMissionLevel extends RegularLevel {
 
 	private static final String PROFILE = "profile";
-	private static final int MAX_BUILD_ATTEMPTS = 30;
+	private static final int MAX_GENERATION_ATTEMPTS = 100;
+	private static final int MAX_GRID_COMPATIBLE_ROOM_SIZE = 2 * GridBuilder.ROOM_SIZE - 1;
 
 	private MissionProfile profile;
-	private int buildAttempts;
+	private int generationAttempts;
 
 	public ExternalMissionLevel() {
 		this(MissionProfiles.industrialWreckageFreighterSpine());
@@ -62,22 +65,23 @@ public class ExternalMissionLevel extends RegularLevel {
 	public void create() {
 		try {
 			super.create();
-		} catch (RouteValidationException e) {
+		} catch (MissionGenerationException e) {
 			Random.popGenerator();
-			buildAttempts = 0;
-			throw new IllegalStateException("external mission route validation failed after "
-					+ e.failedAttempts + " build attempts for profile " + profile.id(), e);
+			generationAttempts = 0;
+			throw new IllegalStateException("external mission generation failed after "
+					+ e.failedAttempts + " attempts for profile " + profile.id(), e);
 		}
 	}
 
 	@Override
 	protected ArrayList<Room> initRooms() {
 		ArrayList<Room> initRooms = new ArrayList<>();
-		initRooms.add(roomEntrance = new MissionEntranceRoom());
-		initRooms.add(roomExit = new MissionExitRoom());
+		boolean gridCompatible = profile.routeShape() == MissionRouteShape.GRID;
+		initRooms.add(roomEntrance = new MissionEntranceRoom(gridCompatible));
+		initRooms.add(roomExit = new MissionExitRoom(gridCompatible));
 
 		for (int i = 0; i < standardRooms(false); i++) {
-			initRooms.add(new MissionStandardRoom());
+			initRooms.add(new MissionStandardRoom(gridCompatible));
 		}
 
 		return initRooms;
@@ -127,17 +131,39 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	@Override
 	protected boolean build() {
-		buildAttempts++;
-		boolean built = super.build();
+		boolean built = buildMissionLayout();
 		if (!built) {
-			return retryOrFailRouteValidation();
+			return retryOrFailGeneration();
 		}
 		buildFlagMaps();
 		if (!hasValidMissionRoute()) {
-			return retryOrFailRouteValidation();
+			return retryOrFailGeneration();
 		}
-		buildAttempts = 0;
+		generationAttempts = 0;
 		return true;
+	}
+
+	private boolean buildMissionLayout() {
+		ArrayList<Room> initRooms = initRooms();
+		Random.shuffle(initRooms);
+
+		while (generationAttempts < MAX_GENERATION_ATTEMPTS) {
+			generationAttempts++;
+			builder = builder();
+			rooms = null;
+
+			for (Room r : initRooms) {
+				r.neigbours.clear();
+				r.connected.clear();
+			}
+
+			rooms = builder.build(new ArrayList<>(initRooms));
+			if (rooms != null) {
+				return painter().paint(this, rooms);
+			}
+		}
+
+		throw new MissionGenerationException(generationAttempts);
 	}
 
 	protected boolean hasValidMissionRoute() {
@@ -151,19 +177,19 @@ public class ExternalMissionLevel extends RegularLevel {
 		return result.valid;
 	}
 
-	private boolean retryOrFailRouteValidation() {
-		if (buildAttempts >= MAX_BUILD_ATTEMPTS) {
-			int failedAttempts = buildAttempts;
-			throw new RouteValidationException(failedAttempts);
+	private boolean retryOrFailGeneration() {
+		if (generationAttempts >= MAX_GENERATION_ATTEMPTS) {
+			int failedAttempts = generationAttempts;
+			throw new MissionGenerationException(failedAttempts);
 		}
 		return false;
 	}
 
-	private static class RouteValidationException extends RuntimeException {
+	private static class MissionGenerationException extends RuntimeException {
 
 		private final int failedAttempts;
 
-		private RouteValidationException(int failedAttempts) {
+		private MissionGenerationException(int failedAttempts) {
 			this.failedAttempts = failedAttempts;
 		}
 	}
@@ -190,7 +216,36 @@ public class ExternalMissionLevel extends RegularLevel {
 		profile = MissionProfiles.byId(bundle.getString(PROFILE));
 	}
 
-	private static class MissionEntranceRoom extends StandardRoom {
+	private abstract static class MissionRoom extends StandardRoom {
+
+		private final boolean gridCompatible;
+
+		private MissionRoom(boolean gridCompatible) {
+			this.gridCompatible = gridCompatible;
+		}
+
+		@Override
+		public int maxWidth() {
+			if (gridCompatible) {
+				return Math.max(super.maxWidth(), MAX_GRID_COMPATIBLE_ROOM_SIZE);
+			}
+			return super.maxWidth();
+		}
+
+		@Override
+		public int maxHeight() {
+			if (gridCompatible) {
+				return Math.max(super.maxHeight(), MAX_GRID_COMPATIBLE_ROOM_SIZE);
+			}
+			return super.maxHeight();
+		}
+	}
+
+	private static class MissionEntranceRoom extends MissionRoom {
+
+		private MissionEntranceRoom(boolean gridCompatible) {
+			super(gridCompatible);
+		}
 
 		@Override
 		public boolean isEntrance() {
@@ -222,7 +277,11 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 	}
 
-	private static class MissionStandardRoom extends StandardRoom {
+	private static class MissionStandardRoom extends MissionRoom {
+
+		private MissionStandardRoom(boolean gridCompatible) {
+			super(gridCompatible);
+		}
 
 		@Override
 		public void paint(Level level) {
@@ -235,7 +294,11 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 	}
 
-	private static class MissionExitRoom extends StandardRoom {
+	private static class MissionExitRoom extends MissionRoom {
+
+		private MissionExitRoom(boolean gridCompatible) {
+			super(gridCompatible);
+		}
 
 		@Override
 		public boolean isExit() {
