@@ -574,6 +574,44 @@ Station assessment text should explicitly signal that the real loop has opened. 
 
 > The ship can see past the station now. The map is ugly, incomplete, and full of bad choices, which makes it the best news we have had since impact.
 
+### Shattered-Backed Mission Generation Contract
+
+After Hangar / Starfighter Nav is restored, external runs should be generated destination leads rather than a numbered sequence of bespoke missions. Failstate 0 should use as much of Shattered Pixel Dungeon's existing level-generation pipeline as possible: a mission profile selects a builder, assembles a room pool, paints the map, then applies mission-specific loot, fixtures, hazards, enemies, objectives, and alert/swarm pressure. The launch goal is to constrain and reskin the proven `RegularLevel` room/build/paint flow before replacing it.
+
+The core invariant is: every generated mission has a clear critical path from insertion to objective/exfil, but that path does not have to be straight. Maze-like missions are allowed when the route shape still guarantees a readable path through the map and optional branches remain distinguishable from required progress.
+
+The first implementation-facing vocabulary should be:
+
+1. Mission Profile
+   The generated contract shown to the player. It combines site theme, reward bias, danger band, route shape, optional objective hints, capsule chance, and special-find chance.
+
+2. Site Theme
+   The durable content recipe. Examples include Industrial Wreckage, Emergency Power Relay, Quarantine Med-Bay Fragment, Signal Cache, Cargo Drift, and Security Node. A site theme owns weighted room pools, fixtures, salvage tags, enemies, hazards, and pressure rules.
+
+3. Route Shape
+   The builder family and graph constraints. Route shape is gameplay structure, not narrative order.
+
+4. Feature Pool
+   Optional branches, side rooms, locked containers, security panels, capsule stations, bulky salvage pockets, rare blueprint finds, log entries, and environmental complications that can be inserted into a mission profile.
+
+5. Reward Bias
+   The broad resource reason to choose the lead. This remains estimate-based rather than exact-payout-based.
+
+6. Pressure Model
+   The alert/swarm/hazard behavior for the run. It defines what raises pressure and what the map does at low, medium, and high pressure.
+
+The existing Shattered builders map cleanly to first-pass Failstate route shapes:
+
+| Route shape | Shattered reuse target | Failstate use |
+| --- | --- | --- |
+| Linear Route | `LineBuilder` | Short, readable missions where the main decision is how many side fixtures to loot before extracting. |
+| Branching Route | `BranchesBuilder` | Default external mission shape: clear main route with optional branches for loot, capsules, locked rooms, and objectives. |
+| Loop Route | `LoopBuilder` | Missions where reaching a deep point opens or reveals a safer return path, useful for extraction tension. |
+| Figure-Eight Route | `FigureEightBuilder` | Missions with two competing wings around a central objective or exfil decision. |
+| Grid / Maze Route | `GridBuilder` | Maze-like facilities, wreck interiors, or security sectors; must still guarantee insertion/objective/exfil connectivity and avoid hiding the critical path behind pure confusion. |
+
+This lets us keep the first proof of concept close to Shattered's existing seams: subclass or adapt `RegularLevel`, override builder/profile selection, feed it Failstate room pools, then progressively replace fantasy room content with station/wreck equivalents. Entrance and exit can remain internal engine concepts while the UI presents them as insertion and exfil.
+
 ### External Mission Selection And Resource Targeting
 
 The first repeatable external loop should begin as a three-lead navigation screen, not a full star map. The player has repaired the starfighter enough to reach nearby debris, derelict fragments, and station-adjacent hazards, but they are still operating with bad sensors, limited fuel, and incomplete charts.
@@ -592,16 +630,19 @@ Each lead should show useful estimates rather than exact payouts:
 4. Danger band
    A broad risk estimate such as low, standard, high, or unstable. This should remain readable, not spreadsheet-heavy.
 
-5. Map pressure style
+5. Route shape
+   A readable structural hint such as linear, branching, loop, figure-eight, or maze/grid. This tells the player what kind of navigation problem they are accepting without revealing the exact map.
+
+6. Map pressure style
    The main thing that makes the site tense: lighter combat, environmental hazards, infection pressure, narrow routes, turret/security pressure, or swarm-prone open spaces.
 
-6. Optional objective hint
+7. Optional objective hint
    A short clue that the site contains a valuable branch, such as a bulky machine part, sealed freight hold, relay restart, medical storage, or sample case.
 
-7. Fixed capsule chance
+8. Fixed capsule chance
    Whether the site may contain a fixed loot capsule location, and whether that capsule is likely to be on-path, off-path, or deep in an optional branch.
 
-8. Special find chance
+9. Special find chance
    A broad note that the site may contain blueprints, project components, rare salvage, lore logs, or other nonstandard finds.
 
 Station projects can be pinned before launch. A pinned project should highlight leads that are likely to produce useful salvage, but it should not guarantee exact results. The important player decision is, "Which bad option best serves what I am trying to build?"
@@ -610,29 +651,43 @@ Leads should rotate or expire after deployment. Early on, this can be simple: af
 
 External mission failure should feel harsher than internal station-sector failure because the player is now leaving home. Unsecured loot and temporary mods are lost, the deployed lead expires or degrades, timed station projects tick forward, and the operator may be wounded or benched. Capsuled loot still survives. Partial scanned intel may survive as a small consolation, especially if the player reached an objective, scanned a branch, or saw a special container before failing.
 
-The starter batch of external leads should be:
+The starter batch of external lead themes should be:
 
 1. Industrial Wreckage
-   Dominant salvage is Scrap Alloy, with Circuitry as the common secondary family. The site is a broken freighter, cargo spine, machine bay, or station-service wreck. It should have the lowest combat pressure of the first three options, but bulky loot, noisy containers, collapsed paths, and salvage-size decisions should make extraction tense. Optional objectives can include a bulky machine part, sealed freight hold, or heavy salvage crate that strains inventory and route planning.
+   Dominant salvage is Scrap Alloy, with Circuitry as the common secondary family. The site is a broken freighter, cargo spine, machine bay, or station-service wreck. It should have the lowest combat pressure of the starter pool, but bulky loot, noisy containers, collapsed paths, and salvage-size decisions should make extraction tense. Optional objectives can include a bulky machine part, sealed freight hold, or heavy salvage crate that strains inventory and route planning.
 
 2. Emergency Power Relay
    Dominant salvage is Power Cells, with Circuitry as the common secondary family. The site is an unstable relay node or battery platform with live conduits, arcing panels, hot floors, damaged capacitors, and restartable equipment. Combat can be moderate, but the hazards should make positioning matter. The signature optional objective is restarting a relay node for bonus Power Cells while causing an alert spike, noise burst, or timed hazard escalation.
 
 3. Quarantine Med-Bay Fragment
-   Dominant salvage is Biomed Supplies, with Data Cores and early Xeno Sample hints as secondary finds. The site is contaminated medical wreckage with sealed storage, quarantine doors, infected bodies, hazardous samples, and stronger enemy pressure. It should be riskier than the other two opening leads. Optional objectives can include a sealed medical storage room, dangerous sample case, or corrupted patient archive that previews later Research Lab and Medbay needs.
+   Dominant salvage is Biomed Supplies, with Data Cores and early Xeno Sample hints as secondary finds. The site is contaminated medical wreckage with sealed storage, quarantine doors, infected bodies, hazardous samples, and stronger enemy pressure. It should be riskier than the rest of the starter pool. Optional objectives can include a sealed medical storage room, dangerous sample case, or corrupted patient archive that previews later Research Lab and Medbay needs.
 
-Later services like Scanner Array, Fabricator Bay, Market Beacon, Research Lab, and Capsule Launch System should modify this loop instead of replacing it. Scanner Array improves choice and preview quality. Fabricator Bay turns found blueprints and salvage into deeper gear options. Market Beacon gives a costly barter relief valve for surplus resources. Research Lab makes rare samples meaningful. Capsule Launch System gives players more tools for banking value mid-run.
+These are theme profiles, not fixed mission numbers. A generated opening navigation screen may offer any three unstable leads weighted toward the station's current needs, with Industrial Wreckage, Emergency Power Relay, and Quarantine Med-Bay Fragment as the intended starter pool. Later services like Scanner Array, Fabricator Bay, Market Beacon, Research Lab, and Capsule Launch System should modify this loop instead of replacing it. Scanner Array improves choice and preview quality. Fabricator Bay turns found blueprints and salvage into deeper gear options. Market Beacon gives a costly barter relief valve for surplus resources. Research Lab makes rare samples meaningful. Capsule Launch System gives players more tools for banking value mid-run.
 
-### Industrial Wreckage Mission
+### Industrial Wreckage Site Theme Profile
 
-Industrial Wreckage is the first concrete external mission and should prove the loop without asking the player to parse the full mission ecosystem yet. It is a broken freighter, cargo spine, machine bay, or station-service wreck found near the abandoned station. The run should feel colder and more exposed than the internal station clears: the player is outside the home structure, the starfighter is the only reliable way back, and every noisy salvage action risks waking up something in the metal.
+Industrial Wreckage is a repeatable site theme, not a single authored first mission. It covers broken freighters, cargo spines, machine bays, station-service wrecks, and torn industrial modules found near the abandoned station. The theme should prove the external loop without asking the player to parse the full mission ecosystem yet: the player is outside the home structure, the starfighter is the only reliable way back, and every noisy salvage action risks waking up something in the metal.
 
-The first implementation should use the broken freighter-spine version. It has the cleanest teaching shape: a readable critical route, one unlockable return loop, and a few tempting branches that make the player weigh inventory space, alert pressure, and extraction timing.
+The first implementation of this theme should bias toward a broken freighter-spine profile because it has the cleanest teaching shape: a readable critical route, one possible return loop, and a few tempting branches that make the player weigh inventory space, alert pressure, and extraction timing. Later generated versions can use branch-heavy cargo layouts, looped machine decks, or grid/maze service compartments without changing the theme identity.
 
-Critical route:
+Preferred route shapes:
+
+1. Branching Route
+   Best default. The critical path runs through Docking Clamp, Breach Corridor, Cargo Spine, Machine Bay, and exfil, while branches hold bulky salvage, locked freight, capsule chances, and optional finds.
+
+2. Loop Route
+   Strong when the deepest room unlocks an Aft Service Lock or maintenance bypass back toward the Docking Clamp. This teaches extraction-route control without adding a second free exit.
+
+3. Linear Route
+   Useful for low-danger, short-haul versions where the main decision is whether to keep harvesting slow/bulky fixtures before walking back out.
+
+4. Grid / Maze Route
+   Use sparingly at first for cramped service compartments or tangled cargo stacks. It should still expose a solvable main route and reserve confusing dead-end texture for optional branches.
+
+Core room and feature pool:
 
 1. Docking Clamp
-   Entry and exfil zone. The starfighter clamps to a torn service hatch. Early loot is light and safe enough to reinforce that external missions are not instantly lethal.
+   Insertion and exfil zone. The starfighter clamps to a torn service hatch. Early loot is light and safe enough to reinforce that external missions are not instantly lethal.
 
 2. Breach Corridor
    First narrow combat space. A collapsed hallway, cracked panels, and small loot fixtures introduce the idea that external sites are navigable wrecks rather than dungeon floors.
@@ -641,23 +696,18 @@ Critical route:
    The main mid-map lane. It should contain stacked cargo, broken loaders, sealed crates, and alternate sight lines so the player starts thinking about ranged lanes, cover, and noisy looting.
 
 4. Machine Bay
-   The deepest required room and the best normal salvage zone. This is where the mission pressure peaks through heavier fixtures, more salvage choices, and the first real chance of overcommitting.
+   The deepest common salvage zone. This is where the mission pressure peaks through heavier fixtures, more salvage choices, and the first real chance of overcommitting.
 
 5. Aft Service Lock
-   The far-end objective and return-loop unlock. Opening it creates a shorter route back toward the Docking Clamp, turning a long retreat into a tense but readable extraction path.
+   A route shortcut, pressure valve, or return-loop unlock. It should not be a second free exit at first.
 
-6. Exfil
-   Default exfil is the Docking Clamp. The Aft Service Lock should not be a second free exit at first; it is a route shortcut or pressure valve that teaches route control without removing the extraction decision.
-
-Optional branches:
-
-1. Sealed Freight Hold
+6. Sealed Freight Hold
    A Circuitry-heavy side room with cargo scanners, control boxes, and medium-value salvage. It can be opened with a found access token, security-panel bypass, or loud forced entry. Forced entry should spike noise or alert, making stealth and tool choices matter without requiring a full stealth system yet.
 
-2. Machine Part Bay
+7. Machine Part Bay
    A small branch off the Machine Bay with one bulky high-value salvage item, working name `Industrial Actuator`. Carrying it should meaningfully strain inventory or movement planning. The point is not a mandatory quest objective; it is the first clear "I can probably get rich if I survive the walk back" temptation.
 
-3. Collapsed Crew Nook
+8. Collapsed Crew Nook
    A low-risk narrative and light-loot pocket. It can contain a short log, personal locker, med tin, or damaged handheld. This should give the external world texture without turning the first repeatable mission into a story branch.
 
 Primary salvage should be Scrap Alloy. Common fixtures include hull plates, loader arms, cargo braces, torn conduit, machine housings, and heavy scrap crates. These should often be bulky or slow to harvest, so Scrap Alloy feels physically different from picking up small loot.
@@ -735,7 +785,7 @@ Hardcore mode can add permanent death, harsher gear loss, or stricter recovery r
 
 ## Implications For The Current Codebase
 
-The existing codebase can provide useful scaffolding, but the new identity should be treated as a deep redesign rather than a reskin.
+The existing codebase should be used aggressively where it already solves reusable roguelike problems, but the new identity should still be treated as a deep redesign rather than a reskin. The first mission-generation implementation should favor adapting Shattered's `RegularLevel`, room, builder, painter, mob-placement, item-placement, and save/load seams over inventing a clean-room external-mission generator.
 
 Important source constraints from the mapping pass:
 
@@ -745,7 +795,7 @@ Important source constraints from the mapping pass:
 4. The current talent UI is tier-row based and not enough for permanent ARPG-style operator trees.
 5. `Belongings` and equipment slots assume the current weapon/armor/artifact/ring/misc model.
 6. `Generator`, item categories, limited drops, shops, alchemy, and blacksmithing are fantasy-specific and will need a new gear/crafting taxonomy.
-7. Current levels are floor/descent-oriented. Failstate 0 needs larger mission sites, clear critical routes, optional branches, exfil points, containers, and alert/swarm spawning.
+7. Current levels are floor/descent-oriented, but `RegularLevel` already assembles rooms, chooses a builder, connects the graph, and paints the result. Failstate 0 should first adapt this pipeline into mission profiles with clear critical routes, optional branches, exfil points, containers, and alert/swarm spawning.
 8. Existing sprite sheets, item atlas IDs, messages, catalog, bestiary, journal, and about/support scenes are visible identity surfaces that must be replaced or rewritten with license-compliant credits preserved.
 
 ## Non-Goals For The First Implementation Plan
@@ -805,11 +855,14 @@ Important source constraints from the mapping pass:
 15. Deployable capsules should require a real commitment.
     They should involve a launch holdout, a noise burst, and a delayed pickup/launch window rather than being a frictionless inventory save.
 
-16. The first external mission selector should start with three unstable destination leads.
-    Each lead should advertise estimates rather than exact payouts: site type, dominant and secondary salvage families, danger band, map pressure style, optional objective hint, fixed capsule chance, and special find chance. The opening batch should be Industrial Wreckage, Emergency Power Relay, and Quarantine Med-Bay Fragment.
+16. The first external mission selector should start with three unstable generated destination leads.
+    Each lead should advertise estimates rather than exact payouts: site type, dominant and secondary salvage families, danger band, route shape, map pressure style, optional objective hint, fixed capsule chance, and special find chance. The opening theme pool should include Industrial Wreckage, Emergency Power Relay, and Quarantine Med-Bay Fragment.
 
-17. Industrial Wreckage should be the first fully designed external mission.
-    The first pass should use a broken freighter-spine layout with Docking Clamp, Breach Corridor, Cargo Spine, Machine Bay, Aft Service Lock, and a return-loop extraction path. It should emphasize Scrap Alloy, secondary Circuitry, bulky salvage decisions, noisy fixture harvesting, a Sealed Freight Hold, a Machine Part Bay with an `Industrial Actuator`, and an off-path fixed capsule opportunity.
+17. External missions should be built around a clear critical path, but the path does not have to be straight.
+    Linear, branching, loop, figure-eight, and grid/maze route shapes should map to existing Shattered builders where possible. The implementation should prove insertion/objective/exfil connectivity, then attach optional branches for loot, capsules, locked rooms, hazards, and secondary objectives.
+
+18. Industrial Wreckage should be the first fully designed external site theme.
+    The first pass should bias toward a broken freighter-spine profile with Docking Clamp, Breach Corridor, Cargo Spine, Machine Bay, Aft Service Lock, and optional return-loop extraction pressure. It should emphasize Scrap Alloy, secondary Circuitry, bulky salvage decisions, noisy fixture harvesting, a Sealed Freight Hold, a Machine Part Bay with an `Industrial Actuator`, and an off-path fixed capsule opportunity.
 
 ## Remaining Open Questions
 
@@ -820,14 +873,14 @@ Important source constraints from the mapping pass:
 
 ## Next Recommended Design Slice
 
-Design the second external mission map, Emergency Power Relay:
+Turn the mission-generation contract into an implementation plan:
 
-1. Critical path, branches, and exfil route.
-2. How Power Cells feel different from Scrap Alloy as loot and mission motivation.
-3. Relay restart optional objective and its alert spike, noise burst, or timed hazard escalation.
-4. Live-conduit, hot-floor, arcing-panel, and damaged-capacitor hazards.
-5. Enemy set that rewards movement and positioning rather than bulky-loot greed.
-6. Capsule opportunity placement and whether power instability affects capsule use.
-7. Post-run station processing and project results for Power Cell-heavy hauls.
+1. Define the smallest `MissionProfile` / `SiteTheme` data shape needed for the first external proof of concept.
+2. Identify the lowest-risk code seam for adapting `RegularLevel` into an external mission level.
+3. Map route shapes to existing Shattered builders and decide which builder is first-slice default.
+4. Define how insertion/exfil should be represented while old entrance/exit internals still exist.
+5. Define how site themes feed room pools, loot fixtures, pressure events, enemy tables, and capsule opportunities.
+6. Define a validation path that proves generated missions have insertion/objective/exfil connectivity.
+7. Keep Emergency Power Relay and Quarantine Med-Bay Fragment as site-theme follow-ups, not fixed second and third missions.
 
-This slice should make the second external run contrast with Industrial Wreckage: less bulky salvage greed, more environmental danger, and a clearer reason to choose missions based on current station needs.
+This slice should turn the design into a low-risk implementation plan that keeps Failstate 0 shipping on top of Shattered's existing generation machinery.
