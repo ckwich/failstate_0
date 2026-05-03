@@ -34,8 +34,12 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlanner;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -53,6 +57,7 @@ import java.util.Objects;
 public class ExternalMissionLevel extends RegularLevel {
 
 	private static final String PROFILE = "profile";
+	private static final String FIXTURE_INTERACTION_STATE = "fixture_interaction_state";
 	private static final int MAX_GENERATION_ATTEMPTS = 100;
 	private static final int MAX_GRID_COMPATIBLE_ROOM_SIZE = 2 * GridBuilder.ROOM_SIZE - 1;
 
@@ -60,6 +65,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private int generationAttempts;
 	private MissionSectorPlan sectorPlan;
 	private MissionFixturePlan fixturePlan;
+	private MissionFixtureInteractionState fixtureInteractionState = new MissionFixtureInteractionState();
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -205,6 +211,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private void clearMissionPlanningState() {
 		sectorPlan = null;
 		fixturePlan = null;
+		fixtureInteractionState = new MissionFixtureInteractionState();
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -403,6 +410,29 @@ public class ExternalMissionLevel extends RegularLevel {
 		return fixturePlan;
 	}
 
+	public MissionFixtureInteractionState missionFixtureInteractionState() {
+		if (fixtureInteractionState == null) {
+			fixtureInteractionState = new MissionFixtureInteractionState();
+		}
+		return fixtureInteractionState;
+	}
+
+	public MissionFixturePreview previewMissionFixture(int cell) {
+		reconstructMissionPlanningStateIfPossible();
+		return MissionFixtureInteractions.preview(
+				fixturePlan,
+				missionFixtureInteractionState(),
+				cell);
+	}
+
+	public MissionFixtureSearchResult searchMissionFixture(int cell) {
+		reconstructMissionPlanningStateIfPossible();
+		return MissionFixtureInteractions.search(
+				fixturePlan,
+				missionFixtureInteractionState(),
+				cell);
+	}
+
 	public int objectiveCell() {
 		reconstructMissionPlanningStateIfPossible();
 		return objectiveCell;
@@ -412,6 +442,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(PROFILE, profile.id());
+		bundle.put(FIXTURE_INTERACTION_STATE, missionFixtureInteractionState());
 	}
 
 	@Override
@@ -419,6 +450,12 @@ public class ExternalMissionLevel extends RegularLevel {
 		super.restoreFromBundle(bundle);
 		profile = MissionProfiles.byId(bundle.getString(PROFILE));
 		clearMissionPlanningState();
+		if (bundle.contains(FIXTURE_INTERACTION_STATE)) {
+			fixtureInteractionState = (MissionFixtureInteractionState) bundle.get(FIXTURE_INTERACTION_STATE);
+		}
+		if (fixtureInteractionState == null) {
+			fixtureInteractionState = new MissionFixtureInteractionState();
+		}
 	}
 
 	public abstract static class MissionRoom extends StandardRoom {

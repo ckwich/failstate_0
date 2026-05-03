@@ -31,7 +31,11 @@ import static org.junit.Assert.fail;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
@@ -185,6 +189,31 @@ public class ExternalMissionLevelTest {
 				restored.entrance(),
 				restored.objectiveCell(),
 				restored.exit()).valid);
+	}
+
+	@Test
+	public void restoredIndustrialWreckageMissionPreservesFixtureSearchState() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel generated = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		generated.create();
+		MissionFixturePlacement placement = generated.missionFixturePlan().placements().get(0);
+
+		MissionFixtureSearchResult search = generated.searchMissionFixture(placement.anchorCell());
+		Bundle bundle = new Bundle();
+		generated.storeInBundle(bundle);
+
+		ExternalMissionLevel restored = new ExternalMissionLevel();
+		restored.restoreFromBundle(bundle);
+		MissionFixtureInteractionState restoredState = restored.missionFixtureInteractionState();
+
+		assertEquals(MissionFixtureSearchOutcome.REVEALED, search.outcome());
+		assertTrue(restoredState.isRevealed(placement.id()));
+		assertEquals(MissionFixtureSearchOutcome.ALREADY_REVEALED,
+				restored.searchMissionFixture(placement.anchorCell()).outcome());
 	}
 
 	@Test

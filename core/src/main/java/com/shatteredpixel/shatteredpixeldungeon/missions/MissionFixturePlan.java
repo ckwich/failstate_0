@@ -60,6 +60,20 @@ public final class MissionFixturePlan {
 		return placements;
 	}
 
+	public MissionFixturePlacement placementAt(int cell) {
+		for (MissionFixturePlacement placement : placements) {
+			if (placement.anchorCell() == cell) {
+				return placement;
+			}
+			for (int footprintCell : placement.footprintCells()) {
+				if (footprintCell == cell) {
+					return placement;
+				}
+			}
+		}
+		return null;
+	}
+
 	public int placementCount() {
 		return placements.size();
 	}
