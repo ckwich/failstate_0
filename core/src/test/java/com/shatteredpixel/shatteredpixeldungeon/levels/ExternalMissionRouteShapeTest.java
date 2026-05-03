@@ -92,7 +92,7 @@ public class ExternalMissionRouteShapeTest {
 					BArray.or(level.passable, level.avoid, null),
 					level.width(),
 					level.entrance(),
-					level.exit(),
+					level.objectiveCell(),
 					level.exit()).valid);
 		}
 	}
@@ -115,6 +115,7 @@ public class ExternalMissionRouteShapeTest {
 				base.id() + "." + routeShape.name().toLowerCase(),
 				base.siteTheme(),
 				routeShape,
+				base.missionSize(),
 				base.primaryRewardBias(),
 				base.secondaryRewardBias(),
 				base.pressureModel(),

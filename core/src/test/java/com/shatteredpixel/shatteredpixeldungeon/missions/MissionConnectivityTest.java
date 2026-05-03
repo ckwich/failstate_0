@@ -43,7 +43,11 @@ public class MissionConnectivityTest {
 		assertTrue(result.valid);
 		assertTrue(result.objectiveReachable);
 		assertTrue(result.exfilReachable);
+		assertTrue(result.exfilReachableFromObjective);
 		assertEquals(9, result.reachableCells);
+		assertEquals(2, result.insertionToObjectiveDistance);
+		assertEquals(4, result.insertionToExfilDistance);
+		assertEquals(2, result.objectiveToExfilDistance);
 	}
 
 	@Test
@@ -59,7 +63,29 @@ public class MissionConnectivityTest {
 		assertFalse(result.valid);
 		assertFalse(result.objectiveReachable);
 		assertTrue(result.exfilReachable);
+		assertFalse(result.exfilReachableFromObjective);
 		assertEquals(3, result.reachableCells);
+		assertEquals(Integer.MAX_VALUE, result.insertionToObjectiveDistance);
+		assertEquals(2, result.insertionToExfilDistance);
+		assertEquals(Integer.MAX_VALUE, result.objectiveToExfilDistance);
+	}
+
+	@Test
+	public void objectiveMustBeAbleToReachExfil() {
+		boolean[] walkable = {
+				true, true, true, false, true
+		};
+
+		MissionConnectivity.Result result = MissionConnectivity.inspect(walkable, 5, 0, 4, 2);
+
+		assertFalse(result.valid);
+		assertFalse(result.objectiveReachable);
+		assertTrue(result.exfilReachable);
+		assertFalse(result.exfilReachableFromObjective);
+		assertEquals(3, result.reachableCells);
+		assertEquals(Integer.MAX_VALUE, result.insertionToObjectiveDistance);
+		assertEquals(2, result.insertionToExfilDistance);
+		assertEquals(Integer.MAX_VALUE, result.objectiveToExfilDistance);
 	}
 
 	@Test
@@ -105,7 +131,11 @@ public class MissionConnectivityTest {
 		assertFalse(result.valid);
 		assertFalse(result.objectiveReachable);
 		assertFalse(result.exfilReachable);
+		assertTrue(result.exfilReachableFromObjective);
 		assertEquals(0, result.reachableCells);
+		assertEquals(Integer.MAX_VALUE, result.insertionToObjectiveDistance);
+		assertEquals(Integer.MAX_VALUE, result.insertionToExfilDistance);
+		assertEquals(2, result.objectiveToExfilDistance);
 	}
 
 	@Test
@@ -121,6 +151,10 @@ public class MissionConnectivityTest {
 		assertFalse(result.valid);
 		assertFalse(result.objectiveReachable);
 		assertFalse(result.exfilReachable);
+		assertFalse(result.exfilReachableFromObjective);
 		assertEquals(1, result.reachableCells);
+		assertEquals(Integer.MAX_VALUE, result.insertionToObjectiveDistance);
+		assertEquals(Integer.MAX_VALUE, result.insertionToExfilDistance);
+		assertEquals(Integer.MAX_VALUE, result.objectiveToExfilDistance);
 	}
 }

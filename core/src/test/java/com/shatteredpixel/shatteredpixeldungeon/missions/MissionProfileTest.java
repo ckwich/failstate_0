@@ -39,6 +39,7 @@ public class MissionProfileTest {
 		assertEquals("industrial_wreckage.freighter_spine", profile.id());
 		assertSame(MissionSiteTheme.INDUSTRIAL_WRECKAGE, profile.siteTheme());
 		assertSame(MissionRouteShape.BRANCHING, profile.routeShape());
+		assertSame(MissionSize.POC, profile.missionSize());
 		assertSame(MissionRewardBias.SCRAP_ALLOY, profile.primaryRewardBias());
 		assertSame(MissionRewardBias.CIRCUITRY, profile.secondaryRewardBias());
 		assertSame(MissionPressureModel.ALERT_SWARM, profile.pressureModel());
@@ -74,6 +75,7 @@ public class MissionProfileTest {
 				" ",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -93,6 +95,7 @@ public class MissionProfileTest {
 				"invalid_danger",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -112,6 +115,7 @@ public class MissionProfileTest {
 				"invalid_chance",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -131,6 +135,7 @@ public class MissionProfileTest {
 				"null_fixture_weights",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -153,6 +158,7 @@ public class MissionProfileTest {
 				"null_fixture_weight_value",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -175,6 +181,7 @@ public class MissionProfileTest {
 				"negative_fixture_weight_value",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -199,6 +206,7 @@ public class MissionProfileTest {
 				"all_zero_fixture_weights",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,
@@ -235,11 +243,114 @@ public class MissionProfileTest {
 		assertThrows(IllegalArgumentException.class, () -> MissionProfiles.byId("missing"));
 	}
 
+	@Test
+	public void constructorRejectsNullMissionSize() {
+		assertThrows(NullPointerException.class, () -> new MissionProfile(
+				"null_mission_size",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.BRANCHING,
+				null,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				6,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				fixtureWeights()));
+	}
+
+	@Test
+	public void maxSupportedStandardRoomsAccepted() {
+		MissionProfile profile = new MissionProfile(
+				"max_supported_rooms",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.LOOP,
+				MissionSize.EXPEDITION,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				MissionScaleContract.MAX_SUPPORTED_STANDARD_ROOMS,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				fixtureWeights());
+
+		assertEquals(MissionScaleContract.MAX_SUPPORTED_STANDARD_ROOMS, profile.standardRooms());
+	}
+
+	@Test
+	public void pocRejectsStandardRoomsAboveItsContractMax() {
+		assertThrows(IllegalArgumentException.class, () -> new MissionProfile(
+				"poc_above_max_rooms",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				MissionScaleContract.forSize(MissionSize.POC).maxStandardRooms() + 1,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				fixtureWeights()));
+	}
+
+	@Test
+	public void expeditionRejectsUnsupportedLinearRouteShape() {
+		assertThrows(IllegalArgumentException.class, () -> new MissionProfile(
+				"expedition_linear",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.LINEAR,
+				MissionSize.EXPEDITION,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				MissionScaleContract.forSize(MissionSize.EXPEDITION).maxStandardRooms(),
+				0,
+				0.20f,
+				0.08f,
+				2,
+				fixtureWeights()));
+	}
+
+	@Test
+	public void standardRoomsAboveMaxSupportedRejected() {
+		assertThrows(IllegalArgumentException.class, () -> new MissionProfile(
+				"above_max_supported_rooms",
+				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
+				MissionRouteShape.LOOP,
+				MissionSize.EXPEDITION,
+				MissionRewardBias.SCRAP_ALLOY,
+				MissionRewardBias.CIRCUITRY,
+				MissionPressureModel.ALERT_SWARM,
+				MissionEnemyTable.INFESTED_LIGHT,
+				1,
+				MissionScaleContract.MAX_SUPPORTED_STANDARD_ROOMS + 1,
+				0,
+				0.20f,
+				0.08f,
+				2,
+				fixtureWeights()));
+	}
+
 	private static MissionProfile validProfile() {
 		return new MissionProfile(
 				"valid",
 				MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 				MissionRouteShape.BRANCHING,
+				MissionSize.POC,
 				MissionRewardBias.SCRAP_ALLOY,
 				MissionRewardBias.CIRCUITRY,
 				MissionPressureModel.ALERT_SWARM,

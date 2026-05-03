@@ -31,6 +31,7 @@ public final class MissionProfile {
 	private final String id;
 	private final MissionSiteTheme siteTheme;
 	private final MissionRouteShape routeShape;
+	private final MissionSize missionSize;
 	private final MissionRewardBias primaryRewardBias;
 	private final MissionRewardBias secondaryRewardBias;
 	private final MissionPressureModel pressureModel;
@@ -47,6 +48,7 @@ public final class MissionProfile {
 			String id,
 			MissionSiteTheme siteTheme,
 			MissionRouteShape routeShape,
+			MissionSize missionSize,
 			MissionRewardBias primaryRewardBias,
 			MissionRewardBias secondaryRewardBias,
 			MissionPressureModel pressureModel,
@@ -61,12 +63,19 @@ public final class MissionProfile {
 		this.id = requireText(id, "id");
 		this.siteTheme = Objects.requireNonNull(siteTheme, "siteTheme");
 		this.routeShape = Objects.requireNonNull(routeShape, "routeShape");
+		this.missionSize = Objects.requireNonNull(missionSize, "missionSize");
+		MissionScaleContract scaleContract = MissionScaleContract.forSize(missionSize);
+		requireSupportedRouteShape(routeShape, scaleContract);
 		this.primaryRewardBias = Objects.requireNonNull(primaryRewardBias, "primaryRewardBias");
 		this.secondaryRewardBias = Objects.requireNonNull(secondaryRewardBias, "secondaryRewardBias");
 		this.pressureModel = Objects.requireNonNull(pressureModel, "pressureModel");
 		this.enemyTable = Objects.requireNonNull(enemyTable, "enemyTable");
 		this.dangerBand = requireRange(dangerBand, 1, 5, "dangerBand");
-		this.standardRooms = requireRange(standardRooms, 3, 20, "standardRooms");
+		this.standardRooms = requireRange(
+				standardRooms,
+				scaleContract.minStandardRooms(),
+				scaleContract.maxStandardRooms(),
+				"standardRooms");
 		this.specialRooms = requireRange(specialRooms, 0, 8, "specialRooms");
 		this.fixedCapsuleChance = requireChance(fixedCapsuleChance, "fixedCapsuleChance");
 		this.specialFindChance = requireChance(specialFindChance, "specialFindChance");
@@ -84,6 +93,10 @@ public final class MissionProfile {
 
 	public MissionRouteShape routeShape() {
 		return routeShape;
+	}
+
+	public MissionSize missionSize() {
+		return missionSize;
 	}
 
 	public MissionRewardBias primaryRewardBias() {
@@ -145,6 +158,15 @@ public final class MissionProfile {
 			throw new IllegalArgumentException(name + " must be between " + min + " and " + max);
 		}
 		return value;
+	}
+
+	private static void requireSupportedRouteShape(
+			MissionRouteShape routeShape,
+			MissionScaleContract scaleContract) {
+		if (!scaleContract.supportedRouteShapes().contains(routeShape)) {
+			throw new IllegalArgumentException(
+					"routeShape " + routeShape + " is not supported for missionSize " + scaleContract.size());
+		}
 	}
 
 	private static float requireChance(float value, String name) {

@@ -22,15 +22,25 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSector;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorRole;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSize;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import org.junit.BeforeClass;
@@ -44,6 +54,7 @@ public class ExternalMissionLevelTest {
 	@BeforeClass
 	public static void setUpGameVersion() {
 		Game.version = "test";
+		Game.versionCode = ShatteredPixelDungeon.v3_3_0;
 	}
 
 	@Test
@@ -63,8 +74,42 @@ public class ExternalMissionLevelTest {
 				BArray.or(level.passable, level.avoid, null),
 				level.width(),
 				level.entrance(),
-				level.exit(),
+				level.objectiveCell(),
 				level.exit()).valid);
+	}
+
+	@Test
+	public void createsIndustrialWreckageMissionWithSectorPlanAndLayoutReport() {
+		Dungeon.seed = 123456789L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+
+		level.create();
+
+		MissionSectorPlan sectorPlan = level.missionSectorPlan();
+		assertNotNull(sectorPlan);
+		assertTrue(sectorPlan.hasSector(MissionSectorRole.INSERTION));
+		assertTrue(sectorPlan.hasSector(MissionSectorRole.OBJECTIVE));
+		assertTrue(sectorPlan.hasSector(MissionSectorRole.EXFIL));
+		for (MissionSector sector : sectorPlan.sectors()) {
+			assertFalse(sector.rooms().isEmpty());
+		}
+
+		MissionLayoutReport report = level.missionLayoutReport();
+		assertNotNull(report);
+		assertEquals("industrial_wreckage.freighter_spine", report.profileId());
+		assertEquals(MissionSize.POC, report.missionSize());
+		assertEquals(MissionRouteShape.BRANCHING, report.routeShape());
+		assertTrue(report.objectiveReachable());
+		assertTrue(report.exfilReachable());
+		assertTrue(report.exfilReachableFromObjective());
+
+		assertTrue(level.objectiveCell() >= 0);
+		assertTrue(level.objectiveCell() < level.length());
+		assertTrue(level.passable[level.objectiveCell()]);
 	}
 
 	@Test
@@ -82,8 +127,36 @@ public class ExternalMissionLevelTest {
 				BArray.or(level.passable, level.avoid, null),
 				level.width(),
 				level.entrance(),
-				level.exit(),
+				level.objectiveCell(),
 				level.exit()).valid);
+	}
+
+	@Test
+	public void restoredIndustrialWreckageMissionReconstructsPlanningState() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel generated = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		generated.create();
+		Bundle bundle = new Bundle();
+		generated.storeInBundle(bundle);
+
+		ExternalMissionLevel restored = new ExternalMissionLevel();
+		restored.restoreFromBundle(bundle);
+
+		assertNotNull(restored.missionSectorPlan());
+		assertNotNull(restored.missionLayoutReport());
+		assertTrue(restored.objectiveCell() >= 0);
+		assertTrue(restored.objectiveCell() < restored.length());
+		assertTrue(restored.passable[restored.objectiveCell()]);
+		assertTrue(MissionConnectivity.inspect(
+				BArray.or(restored.passable, restored.avoid, null),
+				restored.width(),
+				restored.entrance(),
+				restored.objectiveCell(),
+				restored.exit()).valid);
 	}
 
 	@Test
@@ -115,7 +188,7 @@ public class ExternalMissionLevelTest {
 				BArray.or(nextLevel.passable, nextLevel.avoid, null),
 				nextLevel.width(),
 				nextLevel.entrance(),
-				nextLevel.exit(),
+				nextLevel.objectiveCell(),
 				nextLevel.exit()).valid);
 	}
 

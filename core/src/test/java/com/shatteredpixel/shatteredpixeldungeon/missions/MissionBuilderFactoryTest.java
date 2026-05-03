@@ -83,6 +83,7 @@ public class MissionBuilderFactoryTest {
 				base.id() + "." + routeShape.name().toLowerCase(),
 				base.siteTheme(),
 				routeShape,
+				base.missionSize(),
 				base.primaryRewardBias(),
 				base.secondaryRewardBias(),
 				base.pressureModel(),

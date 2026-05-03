@@ -34,12 +34,16 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Point;
 import com.watabou.utils.Random;
+import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -52,6 +56,11 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	private MissionProfile profile;
 	private int generationAttempts;
+	private MissionSectorPlan sectorPlan;
+	private MissionLayoutReport layoutReport;
+	private int objectiveCell = -1;
+	private int successfulGenerationAttempts;
+	private MissionConnectivity.Result connectivityResult;
 
 	public ExternalMissionLevel() {
 		this(MissionProfiles.industrialWreckageFreighterSpine());
@@ -104,7 +113,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	@Override
 	protected Painter painter() {
-		return new PrisonPainter()
+		return new MissionPainter()
 				.setWater(0f, 0)
 				.setGrass(0f, 0)
 				.setTraps(nTraps(), trapClasses(), trapChances());
@@ -136,9 +145,19 @@ public class ExternalMissionLevel extends RegularLevel {
 			return retryOrFailGeneration();
 		}
 		buildFlagMaps();
+		sectorPlan = MissionSectorPlan.fromRooms(rooms);
+		objectiveCell = roomCenterCell(sectorPlan.objectiveRoom());
 		if (!hasValidMissionRoute()) {
 			return retryOrFailGeneration();
 		}
+		successfulGenerationAttempts = generationAttempts;
+		layoutReport = MissionLayoutReport.from(
+				profile,
+				this,
+				rooms,
+				sectorPlan,
+				connectivityResult,
+				successfulGenerationAttempts);
 		generationAttempts = 0;
 		return true;
 	}
@@ -149,6 +168,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 		while (generationAttempts < MAX_GENERATION_ATTEMPTS) {
 			generationAttempts++;
+			clearMissionPlanningState();
 			builder = builder();
 			rooms = null;
 
@@ -167,14 +187,156 @@ public class ExternalMissionLevel extends RegularLevel {
 	}
 
 	protected boolean hasValidMissionRoute() {
-		boolean[] walkable = BArray.or(passable, avoid, null);
-		MissionConnectivity.Result result = MissionConnectivity.inspect(
-				walkable,
+		connectivityResult = inspectMissionConnectivity();
+		return connectivityResult.valid;
+	}
+
+	private void clearMissionPlanningState() {
+		sectorPlan = null;
+		layoutReport = null;
+		objectiveCell = -1;
+		successfulGenerationAttempts = 0;
+		connectivityResult = null;
+	}
+
+	private int roomCenterCell(Room room) {
+		int x = (room.left + room.right) / 2;
+		int y = (room.top + room.bottom) / 2;
+		return x + y * width();
+	}
+
+	private MissionConnectivity.Result inspectMissionConnectivity() {
+		return MissionConnectivity.inspect(
+				BArray.or(passable, avoid, null),
 				width(),
 				entrance(),
-				exit(),
+				objectiveCell,
 				exit());
-		return result.valid;
+	}
+
+	private void reconstructMissionPlanningStateIfPossible() {
+		if (!canReconstructMissionPlanningState()) {
+			return;
+		}
+		if (sectorPlan == null) {
+			prepareRestoredMissionRoomsForPlanning();
+			sectorPlan = MissionSectorPlan.fromRooms(rooms);
+		}
+		if (objectiveCell < 0) {
+			objectiveCell = roomCenterCell(sectorPlan.objectiveRoom());
+		}
+		if (connectivityResult == null) {
+			connectivityResult = inspectMissionConnectivity();
+		}
+		if (layoutReport == null) {
+			layoutReport = MissionLayoutReport.from(
+					profile,
+					this,
+					rooms,
+					sectorPlan,
+					connectivityResult,
+					reportGenerationAttempts());
+		}
+	}
+
+	private boolean canReconstructMissionPlanningState() {
+		return profile != null
+				&& rooms != null
+				&& !rooms.isEmpty()
+				&& width() > 0
+				&& length() > 0
+				&& passable != null
+				&& avoid != null
+				&& transitions != null
+				&& !transitions.isEmpty();
+	}
+
+	private int reportGenerationAttempts() {
+		return successfulGenerationAttempts > 0 ? successfulGenerationAttempts : 1;
+	}
+
+	private void prepareRestoredMissionRoomsForPlanning() {
+		restoreMissionRoomAnchorsFromTransitions();
+		reconnectRestoredMissionRoomGraph();
+	}
+
+	private void restoreMissionRoomAnchorsFromTransitions() {
+		roomEntrance = missionAnchorRoom(roomEntrance, true);
+		roomExit = missionAnchorRoom(roomExit, false);
+	}
+
+	private Room missionAnchorRoom(Room current, boolean entranceAnchor) {
+		if (current != null && (entranceAnchor ? current.isEntrance() : current.isExit())) {
+			return current;
+		}
+
+		int anchorCell = entranceAnchor ? entrance() : exit();
+		Room restoredRoom = roomContaining(anchorCell);
+		if (restoredRoom == null) {
+			return current;
+		}
+		if (entranceAnchor && restoredRoom.isEntrance() || !entranceAnchor && restoredRoom.isExit()) {
+			return restoredRoom;
+		}
+
+		Room anchorRoom = entranceAnchor ? new MissionEntranceRoom(false) : new MissionExitRoom(false);
+		anchorRoom.set(restoredRoom);
+		int index = rooms.indexOf(restoredRoom);
+		if (index >= 0) {
+			rooms.set(index, anchorRoom);
+		}
+		return anchorRoom;
+	}
+
+	private Room roomContaining(int cell) {
+		Point point = new Point(cell % width(), cell / width());
+		for (Room room : rooms) {
+			if (room.inside(point)) {
+				return room;
+			}
+		}
+		return null;
+	}
+
+	private void reconnectRestoredMissionRoomGraph() {
+		for (Room room : rooms) {
+			room.clearConnections();
+		}
+		for (int i = 0; i < rooms.size(); i++) {
+			Room room = rooms.get(i);
+			for (int j = i + 1; j < rooms.size(); j++) {
+				Room other = rooms.get(j);
+				if (roomsShareTraversableBoundary(room, other)) {
+					room.connect(other);
+				}
+			}
+		}
+	}
+
+	private boolean roomsShareTraversableBoundary(Room room, Room other) {
+		Rect intersection = room.intersect(other);
+		if (!roomsShareBoundary(intersection)) {
+			return false;
+		}
+		for (Point point : intersection.getPoints()) {
+			if (room.canConnect(point) && other.canConnect(point) && traversableBoundaryCell(point)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean roomsShareBoundary(Rect intersection) {
+		return intersection.width() == 0 && intersection.height() >= 2
+				|| intersection.height() == 0 && intersection.width() >= 2;
+	}
+
+	private boolean traversableBoundaryCell(Point point) {
+		if (point.x <= 0 || point.y <= 0 || point.x >= width() - 1 || point.y >= height() - 1) {
+			return false;
+		}
+		int cell = point.x + point.y * width();
+		return passable[cell] || avoid[cell];
 	}
 
 	private boolean retryOrFailGeneration() {
@@ -204,6 +366,21 @@ public class ExternalMissionLevel extends RegularLevel {
 		return Assets.Environment.WATER_PRISON;
 	}
 
+	public MissionSectorPlan missionSectorPlan() {
+		reconstructMissionPlanningStateIfPossible();
+		return sectorPlan;
+	}
+
+	public MissionLayoutReport missionLayoutReport() {
+		reconstructMissionPlanningStateIfPossible();
+		return layoutReport;
+	}
+
+	public int objectiveCell() {
+		reconstructMissionPlanningStateIfPossible();
+		return objectiveCell;
+	}
+
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
@@ -214,11 +391,16 @@ public class ExternalMissionLevel extends RegularLevel {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		profile = MissionProfiles.byId(bundle.getString(PROFILE));
+		clearMissionPlanningState();
 	}
 
-	private abstract static class MissionRoom extends StandardRoom {
+	public abstract static class MissionRoom extends StandardRoom {
 
 		private final boolean gridCompatible;
+
+		protected MissionRoom() {
+			this(false);
+		}
 
 		private MissionRoom(boolean gridCompatible) {
 			this.gridCompatible = gridCompatible;
@@ -241,7 +423,11 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 	}
 
-	private static class MissionEntranceRoom extends MissionRoom {
+	public static class MissionEntranceRoom extends MissionRoom {
+
+		public MissionEntranceRoom() {
+			this(false);
+		}
 
 		private MissionEntranceRoom(boolean gridCompatible) {
 			super(gridCompatible);
@@ -277,7 +463,11 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 	}
 
-	private static class MissionStandardRoom extends MissionRoom {
+	public static class MissionStandardRoom extends MissionRoom {
+
+		public MissionStandardRoom() {
+			this(false);
+		}
 
 		private MissionStandardRoom(boolean gridCompatible) {
 			super(gridCompatible);
@@ -294,7 +484,11 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 	}
 
-	private static class MissionExitRoom extends MissionRoom {
+	public static class MissionExitRoom extends MissionRoom {
+
+		public MissionExitRoom() {
+			this(false);
+		}
 
 		private MissionExitRoom(boolean gridCompatible) {
 			super(gridCompatible);
@@ -327,6 +521,27 @@ public class ExternalMissionLevel extends RegularLevel {
 			int exit = level.pointToCell(random(2));
 			Painter.set(level, exit, Terrain.EXIT);
 			level.transitions.add(new LevelTransition(level, exit, LevelTransition.Type.REGULAR_EXIT));
+		}
+	}
+
+	private static class MissionPainter extends PrisonPainter {
+
+		@Override
+		protected void paintDoors(Level level, ArrayList<Room> rooms) {
+			super.paintDoors(level, rooms);
+			for (Room room : rooms) {
+				for (Room neighbour : room.connected.keySet()) {
+					if (!room.isEntrance() && !neighbour.isEntrance()
+							&& !room.isExit() && !neighbour.isExit()) {
+						continue;
+					}
+					Room.Door door = room.connected.get(neighbour);
+					if (door != null && door.type == Room.Door.Type.HIDDEN) {
+						door.type = Room.Door.Type.UNLOCKED;
+						Painter.set(level, door.x + door.y * level.width(), Terrain.DOOR);
+					}
+				}
+			}
 		}
 	}
 }

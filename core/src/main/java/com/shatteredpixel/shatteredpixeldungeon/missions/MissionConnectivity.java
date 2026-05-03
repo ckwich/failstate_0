@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.missions;
 
+import java.util.Arrays;
+
 public final class MissionConnectivity {
 
 	private MissionConnectivity() {
@@ -29,44 +31,21 @@ public final class MissionConnectivity {
 	public static Result inspect(boolean[] walkable, int width, int insertion, int objective, int exfil) {
 		validate(walkable, width, insertion, objective, exfil);
 
-		boolean[] reached = new boolean[walkable.length];
-		int[] queue = new int[walkable.length];
-		int head = 0;
-		int tail = 0;
-		int reachableCells = 0;
+		BfsResult insertionReach = bfs(walkable, width, insertion);
+		BfsResult objectiveReach = bfs(walkable, width, objective);
 
-		if (walkable[insertion]) {
-			reached[insertion] = true;
-			queue[tail++] = insertion;
-		}
-
-		while (head < tail) {
-			int cell = queue[head++];
-			reachableCells++;
-
-			int x = cell % width;
-			int left = cell - 1;
-			int right = cell + 1;
-			int up = cell - width;
-			int down = cell + width;
-
-			if (x > 0) {
-				tail = enqueueIfReachable(walkable, reached, queue, tail, left);
-			}
-			if (x < width - 1) {
-				tail = enqueueIfReachable(walkable, reached, queue, tail, right);
-			}
-			if (up >= 0) {
-				tail = enqueueIfReachable(walkable, reached, queue, tail, up);
-			}
-			if (down < walkable.length) {
-				tail = enqueueIfReachable(walkable, reached, queue, tail, down);
-			}
-		}
-
-		boolean objectiveReachable = reached[objective];
-		boolean exfilReachable = reached[exfil];
-		return new Result(objectiveReachable && exfilReachable, objectiveReachable, exfilReachable, reachableCells);
+		boolean objectiveReachable = insertionReach.distances[objective] != Integer.MAX_VALUE;
+		boolean exfilReachable = insertionReach.distances[exfil] != Integer.MAX_VALUE;
+		boolean exfilReachableFromObjective = objectiveReach.distances[exfil] != Integer.MAX_VALUE;
+		return new Result(
+				objectiveReachable && exfilReachable && exfilReachableFromObjective,
+				objectiveReachable,
+				exfilReachable,
+				exfilReachableFromObjective,
+				insertionReach.reachableCells,
+				insertionReach.distances[objective],
+				insertionReach.distances[exfil],
+				objectiveReach.distances[exfil]);
 	}
 
 	private static void validate(boolean[] walkable, int width, int insertion, int objective, int exfil) {
@@ -90,12 +69,63 @@ public final class MissionConnectivity {
 		}
 	}
 
-	private static int enqueueIfReachable(boolean[] walkable, boolean[] reached, int[] queue, int tail, int cell) {
-		if (walkable[cell] && !reached[cell]) {
-			reached[cell] = true;
+	private static BfsResult bfs(boolean[] walkable, int width, int start) {
+		int[] distances = new int[walkable.length];
+		Arrays.fill(distances, Integer.MAX_VALUE);
+		int[] queue = new int[walkable.length];
+		int head = 0;
+		int tail = 0;
+		int reachableCells = 0;
+
+		if (walkable[start]) {
+			distances[start] = 0;
+			queue[tail++] = start;
+		}
+
+		while (head < tail) {
+			int cell = queue[head++];
+			reachableCells++;
+
+			int x = cell % width;
+			int left = cell - 1;
+			int right = cell + 1;
+			int up = cell - width;
+			int down = cell + width;
+
+			if (x > 0) {
+				tail = enqueueIfReachable(walkable, distances, queue, tail, cell, left);
+			}
+			if (x < width - 1) {
+				tail = enqueueIfReachable(walkable, distances, queue, tail, cell, right);
+			}
+			if (up >= 0) {
+				tail = enqueueIfReachable(walkable, distances, queue, tail, cell, up);
+			}
+			if (down < walkable.length) {
+				tail = enqueueIfReachable(walkable, distances, queue, tail, cell, down);
+			}
+		}
+
+		return new BfsResult(distances, reachableCells);
+	}
+
+	private static int enqueueIfReachable(boolean[] walkable, int[] distances, int[] queue, int tail, int from, int cell) {
+		if (walkable[cell] && distances[cell] == Integer.MAX_VALUE) {
+			distances[cell] = distances[from] + 1;
 			queue[tail++] = cell;
 		}
 		return tail;
+	}
+
+	private static final class BfsResult {
+
+		private final int[] distances;
+		private final int reachableCells;
+
+		private BfsResult(int[] distances, int reachableCells) {
+			this.distances = distances;
+			this.reachableCells = reachableCells;
+		}
 	}
 
 	public static final class Result {
@@ -103,13 +133,29 @@ public final class MissionConnectivity {
 		public final boolean valid;
 		public final boolean objectiveReachable;
 		public final boolean exfilReachable;
+		public final boolean exfilReachableFromObjective;
 		public final int reachableCells;
+		public final int insertionToObjectiveDistance;
+		public final int insertionToExfilDistance;
+		public final int objectiveToExfilDistance;
 
-		private Result(boolean valid, boolean objectiveReachable, boolean exfilReachable, int reachableCells) {
+		private Result(
+				boolean valid,
+				boolean objectiveReachable,
+				boolean exfilReachable,
+				boolean exfilReachableFromObjective,
+				int reachableCells,
+				int insertionToObjectiveDistance,
+				int insertionToExfilDistance,
+				int objectiveToExfilDistance) {
 			this.valid = valid;
 			this.objectiveReachable = objectiveReachable;
 			this.exfilReachable = exfilReachable;
+			this.exfilReachableFromObjective = exfilReachableFromObjective;
 			this.reachableCells = reachableCells;
+			this.insertionToObjectiveDistance = insertionToObjectiveDistance;
+			this.insertionToExfilDistance = insertionToExfilDistance;
+			this.objectiveToExfilDistance = objectiveToExfilDistance;
 		}
 	}
 }

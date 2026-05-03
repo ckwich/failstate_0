@@ -33,6 +33,7 @@ public final class MissionProfiles {
 					"industrial_wreckage.freighter_spine",
 					MissionSiteTheme.INDUSTRIAL_WRECKAGE,
 					MissionRouteShape.BRANCHING,
+					MissionSize.POC,
 					MissionRewardBias.SCRAP_ALLOY,
 					MissionRewardBias.CIRCUITRY,
 					MissionPressureModel.ALERT_SWARM,
