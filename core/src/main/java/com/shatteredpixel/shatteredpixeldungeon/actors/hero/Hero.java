@@ -163,6 +163,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureRewards;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
@@ -2400,7 +2401,8 @@ public class Hero extends Char {
 	
 	@Override
 	public void onOperateComplete() {
-		
+		boolean keepAction = false;
+
 		if (curAction instanceof HeroAction.Unlock) {
 
 			int doorCell = ((HeroAction.Unlock)curAction).dst;
@@ -2488,17 +2490,40 @@ public class Hero extends Char {
 
 		} else if (curAction instanceof HeroAction.SearchFixture) {
 
-			int fixtureCell = ((HeroAction.SearchFixture)curAction).dst;
-			if (Dungeon.level.distance(pos, fixtureCell) <= 1) {
-				searchMissionFixture(fixtureCell);
+			HeroAction.SearchFixture action = (HeroAction.SearchFixture)curAction;
+			if (Dungeon.level.distance(pos, action.dst) <= 1) {
+				keepAction = advanceMissionFixtureSearch(action);
 			}
 			
 		}
-		curAction = null;
+		if (!keepAction) {
+			curAction = null;
+		}
 
 		if (!ready) {
 			super.onOperateComplete();
 		}
+	}
+
+	private boolean advanceMissionFixtureSearch(HeroAction.SearchFixture action) {
+		MissionFixturePreview preview = missionFixturePreview(action.dst);
+		if (preview == null || !preview.fixturePresent()) {
+			return false;
+		}
+
+		if (preview.revealed()) {
+			searchMissionFixture(action.dst);
+			return false;
+		}
+
+		if (action.advanceSearch() > 0) {
+			Invisibility.dispel();
+			spend(MissionFixtureInteractions.SEARCH_TIME);
+			return true;
+		}
+
+		searchMissionFixture(action.dst);
+		return false;
 	}
 
 	MissionFixtureSearchResult searchMissionFixture(int cell) {

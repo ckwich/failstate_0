@@ -27,6 +27,7 @@ import java.util.Objects;
 
 public final class MissionFixtureInteractions {
 
+	public static final int SEARCH_TURNS = 3;
 	public static final float SEARCH_TIME = Actor.TICK;
 
 	private MissionFixtureInteractions() {

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 
 public class HeroAction {
 	
@@ -46,8 +47,22 @@ public class HeroAction {
 	}
 
 	public static class SearchFixture extends HeroAction {
+		private int turnsRemaining;
+
 		public SearchFixture( int dst ) {
 			this.dst = dst;
+			turnsRemaining = MissionFixtureInteractions.SEARCH_TURNS;
+		}
+
+		public int turnsRemaining() {
+			return turnsRemaining;
+		}
+
+		public int advanceSearch() {
+			if (turnsRemaining > 0) {
+				turnsRemaining--;
+			}
+			return turnsRemaining;
 		}
 	}
 	

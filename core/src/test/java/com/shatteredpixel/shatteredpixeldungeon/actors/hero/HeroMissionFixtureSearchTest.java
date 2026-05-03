@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.watabou.noosa.Game;
@@ -60,19 +61,32 @@ public class HeroMissionFixtureSearchTest {
 
 		assertTrue(scenario.hero.curAction instanceof HeroAction.SearchFixture);
 		assertEquals(scenario.fixture.anchorCell(), scenario.hero.curAction.dst);
+		assertEquals(
+				MissionFixtureInteractions.SEARCH_TURNS,
+				((HeroAction.SearchFixture) scenario.hero.curAction).turnsRemaining());
 		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
 	}
 
 	@Test
-	public void fixtureSearchCompletionSpendsTickOnlyForFirstReveal() {
+	public void fixtureSearchSpendsMultipleTicksOnlyUntilFirstReveal() {
 		FixtureScenario scenario = fixtureScenario();
 
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
 		scenario.hero.onOperateComplete();
 
+		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+		assertEquals(0, salvageQuantity(scenario.hero));
+		assertTrue(scenario.hero.curAction instanceof HeroAction.SearchFixture);
+		assertEquals(Actor.TICK, scenario.hero.cooldown(), 0.0001f);
+
+		completeRemainingFixtureSearch(scenario.hero);
+
 		float cooldownAfterFirstSearch = scenario.hero.cooldown();
 		assertTrue(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
-		assertEquals(Actor.TICK, cooldownAfterFirstSearch, 0.0001f);
+		assertEquals(
+				Actor.TICK * MissionFixtureInteractions.SEARCH_TURNS,
+				cooldownAfterFirstSearch,
+				0.0001f);
 
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
 		scenario.hero.onOperateComplete();
@@ -87,6 +101,10 @@ public class HeroMissionFixtureSearchTest {
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
 		scenario.hero.onOperateComplete();
 
+		assertEquals(0, salvageQuantity(scenario.hero));
+
+		completeRemainingFixtureSearch(scenario.hero);
+
 		assertEquals(
 				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
 				salvageQuantity(scenario.hero));
@@ -97,6 +115,21 @@ public class HeroMissionFixtureSearchTest {
 		assertEquals(
 				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
 				salvageQuantity(scenario.hero));
+	}
+
+	@Test
+	public void fixtureSearchCancelsWithoutRewardWhenHeroLeavesAdjacency() {
+		FixtureScenario scenario = fixtureScenario();
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+		scenario.hero.pos = distantPassableCell(scenario.level, scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+
+		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+		assertEquals(0, salvageQuantity(scenario.hero));
+		assertEquals(Actor.TICK, scenario.hero.cooldown(), 0.0001f);
+		assertFalse(scenario.hero.curAction instanceof HeroAction.SearchFixture);
 	}
 
 	private static FixtureScenario fixtureScenario() {
@@ -128,6 +161,15 @@ public class HeroMissionFixtureSearchTest {
 		throw new AssertionError("fixture has no adjacent passable cell");
 	}
 
+	private static int distantPassableCell(ExternalMissionLevel level, int fixtureCell) {
+		for (int cell = 0; cell < level.length(); cell++) {
+			if (!level.adjacent(cell, fixtureCell) && cell != fixtureCell && level.passable[cell]) {
+				return cell;
+			}
+		}
+		throw new AssertionError("fixture has no distant passable cell");
+	}
+
 	private static int salvageQuantity(Hero hero) {
 		int quantity = 0;
 		for (Item item : hero.belongings.backpack.items) {
@@ -136,6 +178,12 @@ public class HeroMissionFixtureSearchTest {
 			}
 		}
 		return quantity;
+	}
+
+	private static void completeRemainingFixtureSearch(Hero hero) {
+		for (int i = 1; i < MissionFixtureInteractions.SEARCH_TURNS; i++) {
+			hero.onOperateComplete();
+		}
 	}
 
 	private static class FixtureScenario {
