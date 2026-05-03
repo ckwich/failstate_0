@@ -2509,6 +2509,7 @@ public class Hero extends Char {
 			return result;
 		}
 
+		GameScene.updateMap(cell);
 		logMissionFixtureSearch(result);
 
 		if (result.timeCost() > 0f) {

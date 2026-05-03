@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.tiles;
 
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 
@@ -32,6 +33,7 @@ public final class MissionFixtureVisuals {
 
 	public static final int NO_FRAME = -1;
 	public static final int FRAME_SIZE = 32;
+	public static final int FRAME_COUNT = MissionFixtureArchetype.values().length;
 	public static final float WORLD_SCALE = DungeonTilemap.SIZE / (float) FRAME_SIZE;
 
 	private MissionFixtureVisuals() {
@@ -61,18 +63,30 @@ public final class MissionFixtureVisuals {
 		}
 	}
 
+	public static int searchedFrameIndex(MissionFixtureArchetype archetype) {
+		return frameIndex(archetype) + FRAME_COUNT;
+	}
+
 	public static int frameIndexAt(MissionFixturePlan plan, int cell) {
-		if (plan == null || cell < 0) {
-			return NO_FRAME;
-		}
-		MissionFixturePlacement placement = plan.placementAt(cell);
-		if (placement == null) {
-			return NO_FRAME;
-		}
-		return frameIndex(placement.visibleArchetype());
+		return frameIndexAt(plan, null, cell);
+	}
+
+	public static int frameIndexAt(
+			MissionFixturePlan plan,
+			MissionFixtureInteractionState state,
+			int cell) {
+		MissionFixturePlacement placement = placementAt(plan, cell);
+		return frameIndexForPlacement(placement, state);
 	}
 
 	public static int[] frameMap(MissionFixturePlan plan, int length) {
+		return frameMap(plan, null, length);
+	}
+
+	public static int[] frameMap(
+			MissionFixturePlan plan,
+			MissionFixtureInteractionState state,
+			int length) {
 		if (length < 0) {
 			throw new IllegalArgumentException("length must be non-negative");
 		}
@@ -82,7 +96,7 @@ public final class MissionFixtureVisuals {
 			return frames;
 		}
 		for (MissionFixturePlacement placement : plan.placements()) {
-			int frame = frameIndex(placement.visibleArchetype());
+			int frame = frameIndexForPlacement(placement, state);
 			for (int cell : placement.footprintCells()) {
 				if (cell >= 0 && cell < length) {
 					frames[cell] = frame;
@@ -90,5 +104,24 @@ public final class MissionFixtureVisuals {
 			}
 		}
 		return frames;
+	}
+
+	private static MissionFixturePlacement placementAt(MissionFixturePlan plan, int cell) {
+		if (plan == null || cell < 0) {
+			return null;
+		}
+		return plan.placementAt(cell);
+	}
+
+	private static int frameIndexForPlacement(
+			MissionFixturePlacement placement,
+			MissionFixtureInteractionState state) {
+		if (placement == null) {
+			return NO_FRAME;
+		}
+		if (state != null && state.isRevealed(placement)) {
+			return searchedFrameIndex(placement.visibleArchetype());
+		}
+		return frameIndex(placement.visibleArchetype());
 	}
 }

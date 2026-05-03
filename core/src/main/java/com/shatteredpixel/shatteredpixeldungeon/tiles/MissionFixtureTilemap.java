@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.tiles;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInfo;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
@@ -36,11 +37,33 @@ public class MissionFixtureTilemap extends Tilemap {
 				MissionFixtureVisuals.FRAME_SIZE,
 				MissionFixtureVisuals.FRAME_SIZE));
 		scale.set(MissionFixtureVisuals.WORLD_SCALE);
-		map(MissionFixtureVisuals.frameMap(level.missionFixturePlan(), level.length()), level.width());
+		map(MissionFixtureVisuals.frameMap(
+				level.missionFixturePlan(),
+				level.missionFixtureInteractionState(),
+				level.length()), level.width());
 	}
 
 	public void remap(ExternalMissionLevel level) {
-		map(MissionFixtureVisuals.frameMap(level.missionFixturePlan(), level.length()), level.width());
+		map(MissionFixtureVisuals.frameMap(
+				level.missionFixturePlan(),
+				level.missionFixtureInteractionState(),
+				level.length()), level.width());
+	}
+
+	public static Image tile(MissionFixtureInfo fixture) {
+		if (fixture == null) {
+			return null;
+		}
+		Image image = new Image(Assets.Environment.MISSION_FIXTURES);
+		TextureFilm film = new TextureFilm(
+				Assets.Environment.MISSION_FIXTURES,
+				MissionFixtureVisuals.FRAME_SIZE,
+				MissionFixtureVisuals.FRAME_SIZE);
+		image.frame(film.get(fixture.searched()
+				? MissionFixtureVisuals.searchedFrameIndex(fixture.archetype())
+				: MissionFixtureVisuals.frameIndex(fixture.archetype())));
+		image.scale.set(MissionFixtureVisuals.WORLD_SCALE);
+		return image;
 	}
 
 	@Override

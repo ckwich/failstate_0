@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInfo;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DiscardedItemSprite;
@@ -117,6 +118,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoCell;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMissionFixture;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoPlant;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTrap;
@@ -1715,6 +1717,9 @@ public class GameScene extends PixelScene {
 		Heap heap = Dungeon.level.heaps.get(cell);
 		if (heap != null && heap.seen) objects.add(heap);
 
+		MissionFixtureInfo fixture = getMissionFixtureInfoAtCell(cell);
+		if (fixture != null) objects.add(fixture);
+
 		Plant plant = Dungeon.level.plants.get( cell );
 		if (plant != null) objects.add(plant);
 
@@ -1724,16 +1729,41 @@ public class GameScene extends PixelScene {
 		return objects;
 	}
 
+	private static MissionFixtureInfo getMissionFixtureInfoAtCell( int cell ){
+		if (!(Dungeon.level instanceof ExternalMissionLevel)
+				|| cell < 0
+				|| cell >= Dungeon.level.length()) {
+			return null;
+		}
+		if (Dungeon.level.discoverable != null
+				&& cell < Dungeon.level.discoverable.length
+				&& !Dungeon.level.discoverable[cell]) {
+			return null;
+		}
+		if (!Dungeon.level.heroFOV[cell]
+				&& !Dungeon.level.visited[cell]
+				&& !Dungeon.level.mapped[cell]) {
+			return null;
+		}
+		return MissionFixtureInfo.from(
+				((ExternalMissionLevel) Dungeon.level).previewMissionFixture(cell));
+	}
+
 	private static ArrayList<String> getObjectNames( ArrayList<Object> objects ){
 		ArrayList<String> names = new ArrayList<>();
 		for (Object obj : objects){
 			if (obj instanceof Hero)        names.add(((Hero) obj).className().toUpperCase(Locale.ENGLISH));
 			else if (obj instanceof Mob)    names.add(Messages.titleCase( ((Mob)obj).name() ));
 			else if (obj instanceof Heap)   names.add(Messages.titleCase( ((Heap)obj).title() ));
+			else if (obj instanceof MissionFixtureInfo) names.add(missionFixtureName((MissionFixtureInfo) obj));
 			else if (obj instanceof Plant)  names.add(Messages.titleCase( ((Plant) obj).name() ));
 			else if (obj instanceof Trap)   names.add(Messages.titleCase( ((Trap) obj).name() ));
 		}
 		return names;
+	}
+
+	private static String missionFixtureName(MissionFixtureInfo fixture) {
+		return Messages.titleCase(Messages.get(MissionFixtureInfo.class, fixture.nameKey()));
 	}
 
 	public static void examineObject(Object o){
@@ -1746,6 +1776,8 @@ public class GameScene extends PixelScene {
 			}
 		} else if ( o instanceof Heap && !((Heap) o).isEmpty() ){
 			GameScene.show(new WndInfoItem((Heap)o));
+		} else if ( o instanceof MissionFixtureInfo ){
+			GameScene.show( new WndInfoMissionFixture((MissionFixtureInfo) o) );
 		} else if ( o instanceof Plant ){
 			GameScene.show( new WndInfoPlant((Plant) o) );
 			//plants can be harmful to trample, so let the player ID just by examine
@@ -1798,6 +1830,9 @@ public class GameScene extends PixelScene {
 			} else if (objects.get(0) instanceof Heap) {
 				title = textLines.remove(0);
 				image = new ItemSprite((Heap) objects.get(0));
+			} else if (objects.get(0) instanceof MissionFixtureInfo) {
+				title = textLines.remove(0);
+				image = MissionFixtureTilemap.tile((MissionFixtureInfo) objects.get(0));
 			} else if (objects.get(0) instanceof Plant) {
 				title = textLines.remove(0);
 				image = TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
@@ -1829,6 +1864,10 @@ public class GameScene extends PixelScene {
 						textLines.add(0, Messages.get(GameScene.class, "interact"));
 						break;
 				}
+			} else if (objects.get(0) instanceof MissionFixtureInfo) {
+				textLines.add(0, Messages.get(
+						MissionFixtureInfo.class,
+						((MissionFixtureInfo) objects.get(0)).actionKey()));
 			} else if (objects.get(0) instanceof Plant) {
 				textLines.add(0, Messages.get(GameScene.class, "trample"));
 			} else if (objects.get(0) instanceof Trap) {

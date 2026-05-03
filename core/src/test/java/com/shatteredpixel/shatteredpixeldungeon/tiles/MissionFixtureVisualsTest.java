@@ -25,6 +25,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureIntent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
@@ -61,6 +62,26 @@ public class MissionFixtureVisualsTest {
 		assertEquals(expectedFrame, MissionFixtureVisuals.frameIndexAt(plan, 21));
 		assertEquals(expectedFrame, MissionFixtureVisuals.frameIndexAt(plan, 22));
 		assertEquals(MissionFixtureVisuals.NO_FRAME, MissionFixtureVisuals.frameIndexAt(plan, 23));
+	}
+
+	@Test
+	public void usesSearchedSpriteFramesForRevealedFixtureCells() {
+		MissionFixturePlacement placement = placement(MissionFixtureArchetype.DAMAGED_CONSOLE);
+		MissionFixturePlan plan = new MissionFixturePlan(Collections.singletonList(placement));
+		MissionFixtureInteractionState state = new MissionFixtureInteractionState();
+
+		assertEquals(
+				MissionFixtureVisuals.frameIndex(MissionFixtureArchetype.DAMAGED_CONSOLE),
+				MissionFixtureVisuals.frameIndexAt(plan, state, 20));
+
+		state.markRevealed(placement);
+
+		assertEquals(
+				MissionFixtureVisuals.searchedFrameIndex(MissionFixtureArchetype.DAMAGED_CONSOLE),
+				MissionFixtureVisuals.frameIndexAt(plan, state, 20));
+		assertEquals(
+				MissionFixtureVisuals.searchedFrameIndex(MissionFixtureArchetype.DAMAGED_CONSOLE),
+				MissionFixtureVisuals.frameMap(plan, state, 3 + 20)[20]);
 	}
 
 	@Test
