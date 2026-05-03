@@ -28,6 +28,8 @@ import static org.junit.Assert.assertTrue;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -78,6 +80,25 @@ public class HeroMissionFixtureSearchTest {
 		assertEquals(cooldownAfterFirstSearch, scenario.hero.cooldown(), 0.0001f);
 	}
 
+	@Test
+	public void fixtureSearchCompletionAddsCarriedSalvageOnlyForFirstReveal() {
+		FixtureScenario scenario = fixtureScenario();
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+
+		assertEquals(
+				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
+				salvageQuantity(scenario.hero));
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+
+		assertEquals(
+				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
+				salvageQuantity(scenario.hero));
+	}
+
 	private static FixtureScenario fixtureScenario() {
 		Dungeon.seed = 1357913579L;
 		Dungeon.depth = 1;
@@ -105,6 +126,16 @@ public class HeroMissionFixtureSearchTest {
 			}
 		}
 		throw new AssertionError("fixture has no adjacent passable cell");
+	}
+
+	private static int salvageQuantity(Hero hero) {
+		int quantity = 0;
+		for (Item item : hero.belongings.backpack.items) {
+			if (item instanceof MissionSalvage) {
+				quantity += item.quantity();
+			}
+		}
+		return quantity;
 	}
 
 	private static class FixtureScenario {

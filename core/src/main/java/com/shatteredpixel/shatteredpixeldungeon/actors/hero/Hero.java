@@ -93,6 +93,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
@@ -163,6 +164,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureRewards;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
@@ -2510,6 +2512,7 @@ public class Hero extends Char {
 		}
 
 		GameScene.updateMap(cell);
+		collectMissionFixtureSalvage(result);
 		logMissionFixtureSearch(result);
 
 		if (result.timeCost() > 0f) {
@@ -2517,6 +2520,20 @@ public class Hero extends Char {
 			spend(result.timeCost());
 		}
 		return result;
+	}
+
+	private void collectMissionFixtureSalvage(MissionFixtureSearchResult result) {
+		MissionSalvage salvage = MissionFixtureRewards.createSalvage(result);
+		if (salvage == null) {
+			return;
+		}
+
+		if (!salvage.collect(belongings.backpack)) {
+			Heap heap = Dungeon.level.drop(salvage, pos);
+			if (heap.sprite != null) {
+				heap.sprite.drop(pos);
+			}
+		}
 	}
 
 	private void logMissionFixtureSearch(MissionFixtureSearchResult result) {
