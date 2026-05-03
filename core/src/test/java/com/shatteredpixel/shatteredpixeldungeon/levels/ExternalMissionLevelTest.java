@@ -31,6 +31,7 @@ import static org.junit.Assert.fail;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
@@ -110,6 +111,33 @@ public class ExternalMissionLevelTest {
 		assertTrue(level.objectiveCell() >= 0);
 		assertTrue(level.objectiveCell() < level.length());
 		assertTrue(level.passable[level.objectiveCell()]);
+	}
+
+	@Test
+	public void createsIndustrialWreckageMissionWithFixturePlanAndReportCounts() {
+		Dungeon.seed = 123456789L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+
+		level.create();
+
+		MissionFixturePlan fixturePlan = level.missionFixturePlan();
+		MissionLayoutReport report = level.missionLayoutReport();
+
+		assertNotNull(fixturePlan);
+		assertTrue(fixturePlan.placementCount() > 0);
+		assertTrue(fixturePlan.criticalPathPlacementCount() > 0);
+		assertFalse(fixturePlan.hasOverlappingFootprints());
+		assertTrue(fixturePlan.allSoftBlocksBypassVerified());
+		assertEquals(fixturePlan.placementCount(), report.fixtureCount());
+		assertEquals(fixturePlan.criticalPathPlacementCount(), report.criticalPathFixtureCount());
+		assertEquals(fixturePlan.optionalPlacementCount(), report.optionalFixtureCount());
+		assertEquals(fixturePlan.softBlockPlacementCount(), report.softBlockFixtureCount());
+		assertEquals(fixturePlan.reservedCells().size(), report.fixtureReservedCellCount());
+		assertEquals(fixturePlan.hasOverlappingFootprints() ? 1 : 0, report.fixtureOverlapCount());
 	}
 
 	@Test

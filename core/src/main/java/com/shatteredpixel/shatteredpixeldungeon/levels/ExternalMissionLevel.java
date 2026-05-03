@@ -34,6 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlanner;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -57,6 +59,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private MissionProfile profile;
 	private int generationAttempts;
 	private MissionSectorPlan sectorPlan;
+	private MissionFixturePlan fixturePlan;
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -150,6 +153,13 @@ public class ExternalMissionLevel extends RegularLevel {
 		if (!hasValidMissionRoute()) {
 			return retryOrFailGeneration();
 		}
+		fixturePlan = MissionFixturePlanner.plan(
+				profile,
+				this,
+				sectorPlan,
+				entrance(),
+				objectiveCell,
+				exit());
 		successfulGenerationAttempts = generationAttempts;
 		layoutReport = MissionLayoutReport.from(
 				profile,
@@ -157,7 +167,8 @@ public class ExternalMissionLevel extends RegularLevel {
 				rooms,
 				sectorPlan,
 				connectivityResult,
-				successfulGenerationAttempts);
+				successfulGenerationAttempts,
+				fixturePlan);
 		generationAttempts = 0;
 		return true;
 	}
@@ -193,6 +204,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	private void clearMissionPlanningState() {
 		sectorPlan = null;
+		fixturePlan = null;
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -228,6 +240,15 @@ public class ExternalMissionLevel extends RegularLevel {
 		if (connectivityResult == null) {
 			connectivityResult = inspectMissionConnectivity();
 		}
+		if (fixturePlan == null) {
+			fixturePlan = MissionFixturePlanner.plan(
+					profile,
+					this,
+					sectorPlan,
+					entrance(),
+					objectiveCell,
+					exit());
+		}
 		if (layoutReport == null) {
 			layoutReport = MissionLayoutReport.from(
 					profile,
@@ -235,7 +256,8 @@ public class ExternalMissionLevel extends RegularLevel {
 					rooms,
 					sectorPlan,
 					connectivityResult,
-					reportGenerationAttempts());
+					reportGenerationAttempts(),
+					fixturePlan);
 		}
 	}
 
@@ -374,6 +396,11 @@ public class ExternalMissionLevel extends RegularLevel {
 	public MissionLayoutReport missionLayoutReport() {
 		reconstructMissionPlanningStateIfPossible();
 		return layoutReport;
+	}
+
+	public MissionFixturePlan missionFixturePlan() {
+		reconstructMissionPlanningStateIfPossible();
+		return fixturePlan;
 	}
 
 	public int objectiveCell() {

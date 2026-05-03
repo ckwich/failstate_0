@@ -54,6 +54,15 @@ public final class MissionLayoutReport {
 	private final boolean exfilReachable;
 	private final boolean exfilReachableFromObjective;
 	private final int connectedComponentCount;
+	private final int fixtureCount;
+	private final int criticalPathFixtureCount;
+	private final int optionalFixtureCount;
+	private final int softBlockFixtureCount;
+	private final int bypassVerifiedSoftBlockCount;
+	private final int fixtureReservedCellCount;
+	private final int fixtureOverlapCount;
+	private final int hiddenHighValueCriticalPathFixtureCount;
+	private final int hiddenHighValueOptionalFixtureCount;
 
 	private MissionLayoutReport(
 			String profileId,
@@ -76,7 +85,16 @@ public final class MissionLayoutReport {
 			boolean objectiveReachable,
 			boolean exfilReachable,
 			boolean exfilReachableFromObjective,
-			int connectedComponentCount) {
+			int connectedComponentCount,
+			int fixtureCount,
+			int criticalPathFixtureCount,
+			int optionalFixtureCount,
+			int softBlockFixtureCount,
+			int bypassVerifiedSoftBlockCount,
+			int fixtureReservedCellCount,
+			int fixtureOverlapCount,
+			int hiddenHighValueCriticalPathFixtureCount,
+			int hiddenHighValueOptionalFixtureCount) {
 		this.profileId = profileId;
 		this.missionSize = missionSize;
 		this.routeShape = routeShape;
@@ -98,6 +116,15 @@ public final class MissionLayoutReport {
 		this.exfilReachable = exfilReachable;
 		this.exfilReachableFromObjective = exfilReachableFromObjective;
 		this.connectedComponentCount = connectedComponentCount;
+		this.fixtureCount = fixtureCount;
+		this.criticalPathFixtureCount = criticalPathFixtureCount;
+		this.optionalFixtureCount = optionalFixtureCount;
+		this.softBlockFixtureCount = softBlockFixtureCount;
+		this.bypassVerifiedSoftBlockCount = bypassVerifiedSoftBlockCount;
+		this.fixtureReservedCellCount = fixtureReservedCellCount;
+		this.fixtureOverlapCount = fixtureOverlapCount;
+		this.hiddenHighValueCriticalPathFixtureCount = hiddenHighValueCriticalPathFixtureCount;
+		this.hiddenHighValueOptionalFixtureCount = hiddenHighValueOptionalFixtureCount;
 	}
 
 	public static MissionLayoutReport from(
@@ -107,6 +134,17 @@ public final class MissionLayoutReport {
 			MissionSectorPlan sectorPlan,
 			MissionConnectivity.Result connectivity,
 			int generationAttempts) {
+		return from(profile, level, rooms, sectorPlan, connectivity, generationAttempts, null);
+	}
+
+	public static MissionLayoutReport from(
+			MissionProfile profile,
+			Level level,
+			List<Room> rooms,
+			MissionSectorPlan sectorPlan,
+			MissionConnectivity.Result connectivity,
+			int generationAttempts,
+			MissionFixturePlan fixturePlan) {
 		Objects.requireNonNull(profile, "profile");
 		Objects.requireNonNull(level, "level");
 		Objects.requireNonNull(rooms, "rooms");
@@ -151,7 +189,16 @@ public final class MissionLayoutReport {
 				connectivity.objectiveReachable,
 				connectivity.exfilReachable,
 				connectivity.exfilReachableFromObjective,
-				connectedComponentCount(walkable, level.width()));
+				connectedComponentCount(walkable, level.width()),
+				fixtureCount(fixturePlan),
+				criticalPathFixtureCount(fixturePlan),
+				optionalFixtureCount(fixturePlan),
+				softBlockFixtureCount(fixturePlan),
+				bypassVerifiedSoftBlockCount(fixturePlan),
+				fixtureReservedCellCount(fixturePlan),
+				fixtureOverlapCount(fixturePlan),
+				hiddenHighValueCriticalPathFixtureCount(fixturePlan),
+				hiddenHighValueOptionalFixtureCount(fixturePlan));
 	}
 
 	public String profileId() {
@@ -238,6 +285,42 @@ public final class MissionLayoutReport {
 		return connectedComponentCount;
 	}
 
+	public int fixtureCount() {
+		return fixtureCount;
+	}
+
+	public int criticalPathFixtureCount() {
+		return criticalPathFixtureCount;
+	}
+
+	public int optionalFixtureCount() {
+		return optionalFixtureCount;
+	}
+
+	public int softBlockFixtureCount() {
+		return softBlockFixtureCount;
+	}
+
+	public int bypassVerifiedSoftBlockCount() {
+		return bypassVerifiedSoftBlockCount;
+	}
+
+	public int fixtureReservedCellCount() {
+		return fixtureReservedCellCount;
+	}
+
+	public int fixtureOverlapCount() {
+		return fixtureOverlapCount;
+	}
+
+	public int hiddenHighValueCriticalPathFixtureCount() {
+		return hiddenHighValueCriticalPathFixtureCount;
+	}
+
+	public int hiddenHighValueOptionalFixtureCount() {
+		return hiddenHighValueOptionalFixtureCount;
+	}
+
 	private static void validateDimensions(Level level) {
 		int width = level.width();
 		int height = level.height();
@@ -313,5 +396,41 @@ public final class MissionLayoutReport {
 			visited[cell] = true;
 			queue.addLast(cell);
 		}
+	}
+
+	private static int fixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.placementCount();
+	}
+
+	private static int criticalPathFixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.criticalPathPlacementCount();
+	}
+
+	private static int optionalFixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.optionalPlacementCount();
+	}
+
+	private static int softBlockFixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.softBlockPlacementCount();
+	}
+
+	private static int bypassVerifiedSoftBlockCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.bypassVerifiedSoftBlockCount();
+	}
+
+	private static int fixtureReservedCellCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.reservedCells().size();
+	}
+
+	private static int fixtureOverlapCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.overlapCount();
+	}
+
+	private static int hiddenHighValueCriticalPathFixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.highValueCriticalPathPlacementCount();
+	}
+
+	private static int hiddenHighValueOptionalFixtureCount(MissionFixturePlan fixturePlan) {
+		return fixturePlan == null ? 0 : fixturePlan.highValueOptionalPlacementCount();
 	}
 }
