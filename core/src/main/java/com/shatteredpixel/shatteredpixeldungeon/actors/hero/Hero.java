@@ -166,6 +166,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureRewards;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchFeedback;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
@@ -2516,14 +2517,29 @@ public class Hero extends Char {
 			return false;
 		}
 
-		if (action.advanceSearch() > 0) {
+		int turnsRemaining = action.advanceSearch();
+		if (turnsRemaining > 0) {
 			Invisibility.dispel();
+			logMissionFixtureSearchProgress(MissionFixtureSearchFeedback.progress(
+					MissionFixtureInteractions.SEARCH_TURNS,
+					turnsRemaining));
 			spend(MissionFixtureInteractions.SEARCH_TIME);
 			return true;
 		}
 
 		searchMissionFixture(action.dst);
 		return false;
+	}
+
+	private void logMissionFixtureSearchProgress(MissionFixtureSearchFeedback.Progress progress) {
+		if (Gdx.app == null) {
+			return;
+		}
+		GLog.i(Messages.get(
+				this,
+				"fixture_search_progress",
+				progress.completedTurns(),
+				progress.totalTurns()));
 	}
 
 	MissionFixtureSearchResult searchMissionFixture(int cell) {
