@@ -1,0 +1,125 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
+import com.watabou.noosa.Game;
+
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+public class HeroMissionFixtureSearchTest {
+
+	@BeforeClass
+	public static void setUpGameVersion() {
+		Game.version = "test";
+		Game.versionCode = ShatteredPixelDungeon.v3_3_0;
+	}
+
+	@Before
+	public void resetActors() {
+		Actor.clear();
+	}
+
+	@Test
+	public void tappingVisibleFixtureQueuesFixtureSearchAction() {
+		FixtureScenario scenario = fixtureScenario();
+
+		assertTrue(scenario.hero.handle(scenario.fixture.anchorCell()));
+
+		assertTrue(scenario.hero.curAction instanceof HeroAction.SearchFixture);
+		assertEquals(scenario.fixture.anchorCell(), scenario.hero.curAction.dst);
+		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+	}
+
+	@Test
+	public void fixtureSearchCompletionSpendsTickOnlyForFirstReveal() {
+		FixtureScenario scenario = fixtureScenario();
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+
+		float cooldownAfterFirstSearch = scenario.hero.cooldown();
+		assertTrue(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+		assertEquals(Actor.TICK, cooldownAfterFirstSearch, 0.0001f);
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		scenario.hero.onOperateComplete();
+
+		assertEquals(cooldownAfterFirstSearch, scenario.hero.cooldown(), 0.0001f);
+	}
+
+	private static FixtureScenario fixtureScenario() {
+		Dungeon.seed = 1357913579L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		Dungeon.level = level;
+
+		MissionFixturePlacement fixture = level.missionFixturePlan().placements().get(0);
+		Hero hero = new Hero();
+		hero.pos = adjacentPassableCell(level, fixture.anchorCell());
+		hero.fieldOfView = new boolean[level.length()];
+		hero.fieldOfView[fixture.anchorCell()] = true;
+		Dungeon.hero = hero;
+
+		return new FixtureScenario(level, hero, fixture);
+	}
+
+	private static int adjacentPassableCell(ExternalMissionLevel level, int fixtureCell) {
+		for (int cell = 0; cell < level.length(); cell++) {
+			if (level.adjacent(cell, fixtureCell) && level.passable[cell]) {
+				return cell;
+			}
+		}
+		throw new AssertionError("fixture has no adjacent passable cell");
+	}
+
+	private static class FixtureScenario {
+
+		private final ExternalMissionLevel level;
+		private final Hero hero;
+		private final MissionFixturePlacement fixture;
+
+		private FixtureScenario(
+				ExternalMissionLevel level,
+				Hero hero,
+				MissionFixturePlacement fixture) {
+			this.level = level;
+			this.hero = hero;
+			this.fixture = fixture;
+		}
+	}
+}

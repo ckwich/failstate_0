@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.badlogic.gdx.Gdx;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -150,6 +151,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -160,6 +162,9 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -900,6 +905,9 @@ public class Hero extends Char {
 				
 			} else if (curAction instanceof HeroAction.OpenChest) {
 				actResult = actOpenChest( (HeroAction.OpenChest)curAction );
+
+			} else if (curAction instanceof HeroAction.SearchFixture) {
+				actResult = actSearchFixture( (HeroAction.SearchFixture)curAction );
 				
 			} else if (curAction instanceof HeroAction.Unlock) {
 				actResult = actUnlock((HeroAction.Unlock) curAction);
@@ -1185,6 +1193,34 @@ public class Hero extends Char {
 				
 				sprite.operate( dst );
 				
+			} else {
+				ready();
+			}
+
+			return false;
+
+		} else if (getCloser( dst )) {
+
+			return true;
+
+		} else {
+			ready();
+			return false;
+		}
+	}
+
+	private boolean actSearchFixture( HeroAction.SearchFixture action ) {
+		int dst = action.dst;
+		if (Dungeon.level.adjacent( pos, dst ) || pos == dst) {
+			path = null;
+
+			MissionFixturePreview preview = missionFixturePreview(dst);
+			if (preview != null && preview.fixturePresent()) {
+				if (sprite != null) {
+					sprite.operate( dst );
+				} else {
+					onOperateComplete();
+				}
 			} else {
 				ready();
 			}
@@ -1953,6 +1989,10 @@ public class Hero extends Char {
 				&& (Dungeon.depth < 26 || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE) ) {
 
 			curAction = new HeroAction.LvlTransition( cell );
+
+		} else if (visibleMissionFixture(cell)) {
+
+			curAction = new HeroAction.SearchFixture( cell );
 			
 		}  else {
 			
@@ -1962,6 +2002,18 @@ public class Hero extends Char {
 		}
 
 		return true;
+	}
+
+	private boolean visibleMissionFixture(int cell) {
+		MissionFixturePreview preview = missionFixturePreview(cell);
+		return preview != null && fieldOfView[cell] && preview.fixturePresent();
+	}
+
+	private MissionFixturePreview missionFixturePreview(int cell) {
+		if (!(Dungeon.level instanceof ExternalMissionLevel)) {
+			return null;
+		}
+		return ((ExternalMissionLevel) Dungeon.level).previewMissionFixture(cell);
 	}
 	
 	public void earnExp( int exp, Class source ) {
@@ -2431,12 +2483,54 @@ public class Hero extends Char {
 					spend(Key.TIME_TO_UNLOCK);
 				}
 			}
+
+		} else if (curAction instanceof HeroAction.SearchFixture) {
+
+			int fixtureCell = ((HeroAction.SearchFixture)curAction).dst;
+			if (Dungeon.level.distance(pos, fixtureCell) <= 1) {
+				searchMissionFixture(fixtureCell);
+			}
 			
 		}
 		curAction = null;
 
 		if (!ready) {
 			super.onOperateComplete();
+		}
+	}
+
+	MissionFixtureSearchResult searchMissionFixture(int cell) {
+		if (!(Dungeon.level instanceof ExternalMissionLevel)) {
+			return null;
+		}
+
+		MissionFixtureSearchResult result = ((ExternalMissionLevel) Dungeon.level).searchMissionFixture(cell);
+		if (result.outcome() == MissionFixtureSearchOutcome.NO_FIXTURE) {
+			return result;
+		}
+
+		logMissionFixtureSearch(result);
+
+		if (result.timeCost() > 0f) {
+			Invisibility.dispel();
+			spend(result.timeCost());
+		}
+		return result;
+	}
+
+	private void logMissionFixtureSearch(MissionFixtureSearchResult result) {
+		if (Gdx.app == null) {
+			return;
+		}
+
+		if (result.outcome() == MissionFixtureSearchOutcome.REVEALED) {
+			if (result.rewardProfile() != null && result.rewardProfile().highValue()) {
+				GLog.p(Messages.get(this, "fixture_found_valuable"));
+			} else {
+				GLog.i(Messages.get(this, "fixture_found"));
+			}
+		} else {
+			GLog.i(Messages.get(this, "fixture_already_searched"));
 		}
 	}
 
