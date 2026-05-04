@@ -26,20 +26,49 @@ import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 import java.util.Objects;
-import java.util.TreeSet;
+import java.util.TreeMap;
 
 public final class MissionFixtureInteractionState implements Bundlable {
 
 	private static final String REVEALED_FIXTURE_IDS = "revealed_fixture_ids";
+	private static final String REVEALED_ENTRY_FIXTURE_IDS = "revealed_entry_fixture_ids";
+	private static final String REVEALED_ENTRY_COUNTS = "revealed_entry_counts";
 
-	private final TreeSet<Integer> revealedFixtureIds = new TreeSet<>();
+	private final TreeMap<Integer, Integer> revealedEntryCounts = new TreeMap<>();
 
 	public boolean isRevealed(MissionFixturePlacement placement) {
 		return isRevealed(Objects.requireNonNull(placement, "placement").id());
 	}
 
 	public boolean isRevealed(int placementId) {
-		return revealedFixtureIds.contains(placementId);
+		return revealedEntryCount(placementId) == Integer.MAX_VALUE;
+	}
+
+	public boolean isRevealed(MissionFixturePlacement placement, MissionFixtureContents contents) {
+		Objects.requireNonNull(placement, "placement");
+		return isRevealed(placement.id(), contents);
+	}
+
+	public boolean isRevealed(int placementId, MissionFixtureContents contents) {
+		Objects.requireNonNull(contents, "contents");
+		if (contents.placementId() != placementId) {
+			throw new IllegalArgumentException("contents placementId must match placementId");
+		}
+		int revealedEntryCount = revealedEntryCount(placementId);
+		return revealedEntryCount == Integer.MAX_VALUE
+				|| revealedEntryCount >= contents.entryCount();
+	}
+
+	public int revealedEntryCount(MissionFixturePlacement placement) {
+		return revealedEntryCount(Objects.requireNonNull(placement, "placement").id());
+	}
+
+	public int revealedEntryCount(int placementId) {
+		if (placementId <= 0) {
+			throw new IllegalArgumentException("placementId must be positive");
+		}
+		Integer count = revealedEntryCounts.get(placementId);
+		return count == null ? 0 : count;
 	}
 
 	public void markRevealed(MissionFixturePlacement placement) {
@@ -50,28 +79,74 @@ public final class MissionFixtureInteractionState implements Bundlable {
 		if (placementId <= 0) {
 			throw new IllegalArgumentException("placementId must be positive");
 		}
-		revealedFixtureIds.add(placementId);
+		revealedEntryCounts.put(placementId, Integer.MAX_VALUE);
+	}
+
+	public void markEntryRevealed(MissionFixturePlacement placement, int revealedEntryCount) {
+		markEntryRevealed(
+				Objects.requireNonNull(placement, "placement").id(),
+				revealedEntryCount);
+	}
+
+	public void markEntryRevealed(int placementId, int revealedEntryCount) {
+		if (placementId <= 0) {
+			throw new IllegalArgumentException("placementId must be positive");
+		}
+		if (revealedEntryCount <= 0) {
+			throw new IllegalArgumentException("revealedEntryCount must be positive");
+		}
+		int current = revealedEntryCount(placementId);
+		if (current == Integer.MAX_VALUE) {
+			return;
+		}
+		revealedEntryCounts.put(placementId, Math.max(current, revealedEntryCount));
 	}
 
 	public ArrayList<Integer> revealedFixtureIds() {
-		return new ArrayList<>(revealedFixtureIds);
+		return new ArrayList<>(revealedEntryCounts.keySet());
 	}
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		Objects.requireNonNull(bundle, "bundle");
-		int[] ids = new int[revealedFixtureIds.size()];
+		int[] ids = new int[revealedEntryCounts.size()];
+		int[] counts = new int[revealedEntryCounts.size()];
 		int index = 0;
-		for (Integer id : revealedFixtureIds) {
-			ids[index++] = id;
+		for (Integer id : revealedEntryCounts.keySet()) {
+			ids[index] = id;
+			counts[index] = revealedEntryCounts.get(id);
+			index++;
 		}
-		bundle.put(REVEALED_FIXTURE_IDS, ids);
+		bundle.put(REVEALED_ENTRY_FIXTURE_IDS, ids);
+		bundle.put(REVEALED_ENTRY_COUNTS, counts);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		Objects.requireNonNull(bundle, "bundle");
-		revealedFixtureIds.clear();
+		revealedEntryCounts.clear();
+		if (bundle.contains(REVEALED_ENTRY_FIXTURE_IDS)) {
+			restoreEntryCounts(bundle);
+			return;
+		}
+		restoreLegacyRevealedFixtures(bundle);
+	}
+
+	private void restoreEntryCounts(Bundle bundle) {
+		int[] ids = bundle.getIntArray(REVEALED_ENTRY_FIXTURE_IDS);
+		int[] counts = bundle.getIntArray(REVEALED_ENTRY_COUNTS);
+		if (ids == null || counts == null) {
+			return;
+		}
+		int length = Math.min(ids.length, counts.length);
+		for (int i = 0; i < length; i++) {
+			if (ids[i] > 0 && counts[i] > 0) {
+				revealedEntryCounts.put(ids[i], counts[i]);
+			}
+		}
+	}
+
+	private void restoreLegacyRevealedFixtures(Bundle bundle) {
 		if (!bundle.contains(REVEALED_FIXTURE_IDS)) {
 			return;
 		}
@@ -81,7 +156,7 @@ public final class MissionFixtureInteractionState implements Bundlable {
 		}
 		for (int id : ids) {
 			if (id > 0) {
-				revealedFixtureIds.add(id);
+				revealedEntryCounts.put(id, Integer.MAX_VALUE);
 			}
 		}
 	}

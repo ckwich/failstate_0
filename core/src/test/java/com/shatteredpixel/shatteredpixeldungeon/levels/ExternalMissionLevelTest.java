@@ -31,6 +31,8 @@ import static org.junit.Assert.fail;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
@@ -200,7 +202,8 @@ public class ExternalMissionLevelTest {
 		ExternalMissionLevel generated = new ExternalMissionLevel(
 				MissionProfiles.industrialWreckageFreighterSpine());
 		generated.create();
-		MissionFixturePlacement placement = generated.missionFixturePlan().placements().get(0);
+		MissionFixturePlacement placement = multiEntryPlacement(generated.missionFixturePlan());
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
 
 		MissionFixtureSearchResult search = generated.searchMissionFixture(placement.anchorCell());
 		Bundle bundle = new Bundle();
@@ -211,9 +214,12 @@ public class ExternalMissionLevelTest {
 		MissionFixtureInteractionState restoredState = restored.missionFixtureInteractionState();
 
 		assertEquals(MissionFixtureSearchOutcome.REVEALED, search.outcome());
-		assertTrue(restoredState.isRevealed(placement.id()));
-		assertEquals(MissionFixtureSearchOutcome.ALREADY_REVEALED,
-				restored.searchMissionFixture(placement.anchorCell()).outcome());
+		assertEquals(1, search.newlyRevealedEntries().size());
+		assertEquals(1, restoredState.revealedEntryCount(placement.id()));
+		assertFalse(restoredState.isRevealed(placement.id(), contents));
+		MissionFixtureSearchResult restoredSearch = restored.searchMissionFixture(placement.anchorCell());
+		assertEquals(MissionFixtureSearchOutcome.REVEALED, restoredSearch.outcome());
+		assertEquals(2, restoredSearch.revealedEntryCount());
 	}
 
 	@Test
@@ -262,6 +268,15 @@ public class ExternalMissionLevelTest {
 		private int routeValidationAttempts() {
 			return routeValidationAttempts;
 		}
+	}
+
+	private static MissionFixturePlacement multiEntryPlacement(MissionFixturePlan fixturePlan) {
+		for (MissionFixturePlacement placement : fixturePlan.placements()) {
+			if (MissionFixtureContentResolver.resolve(placement).entryCount() > 1) {
+				return placement;
+			}
+		}
+		throw new AssertionError("fixture plan has no multi-entry placement");
 	}
 
 	@SuppressWarnings("unchecked")

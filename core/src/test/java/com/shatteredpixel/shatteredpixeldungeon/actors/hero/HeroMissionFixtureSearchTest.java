@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -68,13 +69,13 @@ public class HeroMissionFixtureSearchTest {
 	}
 
 	@Test
-	public void fixtureSearchSpendsMultipleTicksOnlyUntilFirstReveal() {
+	public void fixtureSearchSpendsMultipleTicksForEachEntryReveal() {
 		FixtureScenario scenario = fixtureScenario();
 
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
 		scenario.hero.onOperateComplete();
 
-		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+		assertEquals(0, scenario.level.missionFixtureInteractionState().revealedEntryCount(scenario.fixture));
 		assertEquals(0, salvageQuantity(scenario.hero));
 		assertTrue(scenario.hero.curAction instanceof HeroAction.SearchFixture);
 		assertEquals(Actor.TICK, scenario.hero.cooldown(), 0.0001f);
@@ -82,7 +83,10 @@ public class HeroMissionFixtureSearchTest {
 		completeRemainingFixtureSearch(scenario.hero);
 
 		float cooldownAfterFirstSearch = scenario.hero.cooldown();
-		assertTrue(scenario.level.missionFixtureInteractionState().isRevealed(scenario.fixture));
+		assertEquals(1, scenario.level.missionFixtureInteractionState().revealedEntryCount(scenario.fixture));
+		assertFalse(scenario.level.missionFixtureInteractionState().isRevealed(
+				scenario.fixture,
+				MissionFixtureContentResolver.resolve(scenario.fixture)));
 		assertEquals(
 				Actor.TICK * MissionFixtureInteractions.SEARCH_TURNS,
 				cooldownAfterFirstSearch,
@@ -91,11 +95,12 @@ public class HeroMissionFixtureSearchTest {
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
 		scenario.hero.onOperateComplete();
 
-		assertEquals(cooldownAfterFirstSearch, scenario.hero.cooldown(), 0.0001f);
+		assertTrue(scenario.hero.curAction instanceof HeroAction.SearchFixture);
+		assertEquals(cooldownAfterFirstSearch + Actor.TICK, scenario.hero.cooldown(), 0.0001f);
 	}
 
 	@Test
-	public void fixtureSearchCompletionAddsCarriedSalvageOnlyForFirstReveal() {
+	public void fixtureSearchCompletionRevealsContentsWithoutGrantingCarriedSalvage() {
 		FixtureScenario scenario = fixtureScenario();
 
 		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
@@ -105,16 +110,20 @@ public class HeroMissionFixtureSearchTest {
 
 		completeRemainingFixtureSearch(scenario.hero);
 
-		assertEquals(
-				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
-				salvageQuantity(scenario.hero));
+		assertEquals(0, salvageQuantity(scenario.hero));
+		assertEquals(1, scenario.level.missionFixtureInteractionState().revealedEntryCount(scenario.fixture));
 
-		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
-		scenario.hero.onOperateComplete();
+		while (!scenario.level.missionFixtureInteractionState().isRevealed(
+				scenario.fixture,
+				MissionFixtureContentResolver.resolve(scenario.fixture))) {
+			scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+			completeFullFixtureSearch(scenario.hero);
+		}
 
-		assertEquals(
-				MissionSalvage.unitsFor(scenario.fixture.rewardProfile()),
-				salvageQuantity(scenario.hero));
+		assertEquals(0, salvageQuantity(scenario.hero));
+		assertTrue(scenario.level.missionFixtureInteractionState().isRevealed(
+				scenario.fixture,
+				MissionFixtureContentResolver.resolve(scenario.fixture)));
 	}
 
 	@Test
@@ -142,7 +151,7 @@ public class HeroMissionFixtureSearchTest {
 		level.create();
 		Dungeon.level = level;
 
-		MissionFixturePlacement fixture = level.missionFixturePlan().placements().get(0);
+		MissionFixturePlacement fixture = multiEntryFixtureWithAdjacentPassableCell(level);
 		Hero hero = new Hero();
 		hero.pos = adjacentPassableCell(level, fixture.anchorCell());
 		hero.fieldOfView = new boolean[level.length()];
@@ -184,6 +193,31 @@ public class HeroMissionFixtureSearchTest {
 		for (int i = 1; i < MissionFixtureInteractions.SEARCH_TURNS; i++) {
 			hero.onOperateComplete();
 		}
+	}
+
+	private static void completeFullFixtureSearch(Hero hero) {
+		for (int i = 0; i < MissionFixtureInteractions.SEARCH_TURNS; i++) {
+			hero.onOperateComplete();
+		}
+	}
+
+	private static MissionFixturePlacement multiEntryFixtureWithAdjacentPassableCell(ExternalMissionLevel level) {
+		for (MissionFixturePlacement fixture : level.missionFixturePlan().placements()) {
+			if (MissionFixtureContentResolver.resolve(fixture).entryCount() > 1
+					&& hasAdjacentPassableCell(level, fixture.anchorCell())) {
+				return fixture;
+			}
+		}
+		throw new AssertionError("fixture plan has no searchable multi-entry fixture");
+	}
+
+	private static boolean hasAdjacentPassableCell(ExternalMissionLevel level, int fixtureCell) {
+		for (int cell = 0; cell < level.length(); cell++) {
+			if (level.adjacent(cell, fixtureCell) && level.passable[cell]) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static class FixtureScenario {

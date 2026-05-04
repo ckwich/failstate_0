@@ -23,18 +23,12 @@ package com.shatteredpixel.shatteredpixeldungeon.missions;
 
 import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 
-import java.util.Objects;
-
 public final class MissionFixtureRewards {
 
 	private MissionFixtureRewards() {
 	}
 
 	public static MissionSalvage createSalvage(MissionFixtureSearchResult result) {
-		Objects.requireNonNull(result, "result");
-		if (result.outcome() != MissionFixtureSearchOutcome.REVEALED) {
-			return null;
-		}
-		return MissionSalvage.from(result.rewardProfile());
+		return null;
 	}
 }

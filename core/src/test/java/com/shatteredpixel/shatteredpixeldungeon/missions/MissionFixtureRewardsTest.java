@@ -21,17 +21,14 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.missions;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-
-import com.shatteredpixel.shatteredpixeldungeon.items.MissionSalvage;
 
 import org.junit.Test;
 
 public class MissionFixtureRewardsTest {
 
 	@Test
-	public void createsSalvageOnlyForNewlyRevealedFixtures() {
+	public void searchResultsDoNotCreateCarriedSalvageItems() {
 		MissionFixtureSearchResult revealed = new MissionFixtureSearchResult(
 				MissionFixtureSearchOutcome.REVEALED,
 				null,
@@ -48,10 +45,7 @@ public class MissionFixtureRewardsTest {
 				0f,
 				null);
 
-		MissionSalvage salvage = MissionFixtureRewards.createSalvage(revealed);
-
-		assertEquals(MissionFixtureRewardProfile.HIGH, salvage.rewardProfile());
-		assertEquals(MissionSalvage.unitsFor(MissionFixtureRewardProfile.HIGH), salvage.quantity());
+		assertNull(MissionFixtureRewards.createSalvage(revealed));
 		assertNull(MissionFixtureRewards.createSalvage(alreadyRevealed));
 		assertNull(MissionFixtureRewards.createSalvage(missing));
 	}

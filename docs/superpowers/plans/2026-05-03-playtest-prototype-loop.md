@@ -246,9 +246,13 @@ git commit -m "Add fixture salvage contents"
 - Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionState.java`
 - Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractions.java`
 - Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureSearchResult.java`
+- Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureRewards.java`
 - Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevel.java`
+- Modify: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/Hero.java`
 - Test: `core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionTest.java`
+- Test: `core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureRewardsTest.java`
 - Test: `core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevelTest.java`
+- Test: `core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/HeroMissionFixtureSearchTest.java`
 
 - [ ] **Step 1: Write failing tests for reveal without collection**
 
@@ -296,14 +300,14 @@ Keep `rewardProfile()` temporarily if existing callers need it, but stop treatin
 
 - [ ] **Step 5: Stop auto-grant behavior at the mission layer**
 
-Do not create `MissionSalvage` from search results in this task. Hero logging can still mention revealed entry names through messages in a later UI task.
+Do not create `MissionSalvage` from search results in this task. The old hero auto-collect path and the temporary `MissionFixtureRewards.createSalvage(...)` helper should stop producing carried loot. Hero logging can still mention revealed entry names through messages in a later UI task.
 
 - [ ] **Step 6: Run focused tests**
 
 Run:
 
 ```powershell
-.\gradlew.bat core:test --tests com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionTest --tests com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevelTest --no-daemon
+.\gradlew.bat core:test --tests com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionTest --tests com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureRewardsTest --tests com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevelTest --tests com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroMissionFixtureSearchTest --no-daemon
 ```
 
 Expected: `BUILD SUCCESSFUL`.
@@ -311,7 +315,7 @@ Expected: `BUILD SUCCESSFUL`.
 - [ ] **Step 7: Commit**
 
 ```powershell
-git add core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionState.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractions.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureSearchResult.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevel.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionTest.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevelTest.java
+git add core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionState.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractions.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureSearchResult.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureRewards.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevel.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/Hero.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureInteractionTest.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureRewardsTest.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/levels/ExternalMissionLevelTest.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/actors/hero/HeroMissionFixtureSearchTest.java docs/superpowers/plans/2026-05-03-playtest-prototype-loop.md
 git commit -m "Reveal fixture contents during search"
 ```
 

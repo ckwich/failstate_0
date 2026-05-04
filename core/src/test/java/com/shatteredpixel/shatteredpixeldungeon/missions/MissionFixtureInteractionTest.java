@@ -32,13 +32,14 @@ import com.watabou.utils.Bundle;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Test;
 
 public class MissionFixtureInteractionTest {
 
 	@Test
-	public void previewHidesRewardUntilSearchRevealsItForTurnCost() {
+	public void previewHidesRewardUntilAllContentsAreRevealed() {
 		MissionFixturePlacement placement = placement(
 				1,
 				12,
@@ -46,6 +47,7 @@ public class MissionFixtureInteractionTest {
 				MissionFixtureArchetype.CRATE);
 		MissionFixturePlan plan = new MissionFixturePlan(Collections.singletonList(placement));
 		MissionFixtureInteractionState state = new MissionFixtureInteractionState();
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
 
 		MissionFixturePreview preview = MissionFixtureInteractions.preview(plan, state, 12);
 
@@ -61,31 +63,67 @@ public class MissionFixtureInteractionTest {
 		assertSame(placement, result.placement());
 		assertEquals(Actor.TICK, result.timeCost(), 0.0001f);
 		assertEquals(MissionFixtureRewardProfile.HIGH, result.rewardProfile());
-		assertTrue(state.isRevealed(placement));
+		assertEquals(contents.entryCount(), result.contents().entryCount());
+		assertEquals(1, result.newlyRevealedEntries().size());
+		assertEquals(contents.entries().get(0).id(), result.newlyRevealedEntries().get(0).id());
+		assertEquals(1, result.revealedEntryCount());
+		assertEquals(contents.entryCount() - 1, result.hiddenEntryCount());
+		assertFalse(result.fullySearched());
+		assertFalse(state.isRevealed(placement));
+		assertEquals(1, state.revealedEntryCount(placement));
 
 		MissionFixturePreview revealedPreview = MissionFixtureInteractions.preview(plan, state, 12);
-		assertTrue(revealedPreview.revealed());
-		assertEquals(MissionFixtureRewardProfile.HIGH, revealedPreview.rewardProfile());
+		assertFalse(revealedPreview.revealed());
+		assertNull(revealedPreview.rewardProfile());
+
+		MissionFixtureSearchResult second = MissionFixtureInteractions.search(plan, state, 12);
+
+		assertEquals(MissionFixtureSearchOutcome.REVEALED, second.outcome());
+		assertEquals(1, second.newlyRevealedEntries().size());
+		assertEquals(contents.entries().get(1).id(), second.newlyRevealedEntries().get(0).id());
+		assertEquals(contents.entryCount(), second.revealedEntryCount());
+		assertEquals(0, second.hiddenEntryCount());
+		assertTrue(second.fullySearched());
+
+		MissionFixturePreview fullyRevealedPreview = MissionFixtureInteractions.preview(plan, state, 12);
+		assertTrue(fullyRevealedPreview.revealed());
+		assertEquals(MissionFixtureRewardProfile.HIGH, fullyRevealedPreview.rewardProfile());
 	}
 
 	@Test
-	public void repeatedSearchDoesNotSpendAnotherTick() {
+	public void repeatedSearchRevealsNextEntryUntilFixtureIsFullySearched() {
 		MissionFixturePlacement placement = placement(
-				2,
+				1,
 				20,
-				MissionFixtureRewardProfile.MID,
+				MissionFixtureRewardProfile.HIGH,
 				MissionFixtureArchetype.LOCKER);
 		MissionFixturePlan plan = new MissionFixturePlan(Collections.singletonList(placement));
 		MissionFixtureInteractionState state = new MissionFixtureInteractionState();
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
 
 		MissionFixtureSearchResult first = MissionFixtureInteractions.search(plan, state, 20);
 		MissionFixtureSearchResult second = MissionFixtureInteractions.search(plan, state, 20);
+		MissionFixtureSearchResult third = MissionFixtureInteractions.search(plan, state, 20);
 
 		assertEquals(MissionFixtureSearchOutcome.REVEALED, first.outcome());
-		assertEquals(MissionFixtureSearchOutcome.ALREADY_REVEALED, second.outcome());
-		assertEquals(0f, second.timeCost(), 0.0001f);
-		assertEquals(MissionFixtureRewardProfile.MID, second.rewardProfile());
-		assertTrue(state.isRevealed(2));
+		assertEquals(contents.entries().get(0).id(), first.newlyRevealedEntries().get(0).id());
+		assertEquals(1, first.revealedEntryCount());
+		assertEquals(1, first.hiddenEntryCount());
+		assertFalse(first.fullySearched());
+
+		assertEquals(MissionFixtureSearchOutcome.REVEALED, second.outcome());
+		assertEquals(contents.entries().get(1).id(), second.newlyRevealedEntries().get(0).id());
+		assertEquals(2, second.revealedEntryCount());
+		assertEquals(0, second.hiddenEntryCount());
+		assertTrue(second.fullySearched());
+
+		assertEquals(MissionFixtureSearchOutcome.ALREADY_REVEALED, third.outcome());
+		assertTrue(third.newlyRevealedEntries().isEmpty());
+		assertEquals(2, third.revealedEntryCount());
+		assertEquals(0, third.hiddenEntryCount());
+		assertTrue(third.fullySearched());
+		assertEquals(0f, third.timeCost(), 0.0001f);
+		assertTrue(state.isRevealed(placement, contents));
 	}
 
 	@Test
@@ -100,6 +138,11 @@ public class MissionFixtureInteractionTest {
 		assertEquals(MissionFixtureSearchOutcome.NO_FIXTURE, result.outcome());
 		assertNull(result.placement());
 		assertNull(result.rewardProfile());
+		assertNull(result.contents());
+		assertTrue(result.newlyRevealedEntries().isEmpty());
+		assertEquals(0, result.revealedEntryCount());
+		assertEquals(0, result.hiddenEntryCount());
+		assertFalse(result.fullySearched());
 		assertEquals(0f, result.timeCost(), 0.0001f);
 		assertFalse(preview.fixturePresent());
 	}
@@ -127,14 +170,14 @@ public class MissionFixtureInteractionTest {
 
 		assertEquals(MissionFixtureSearchOutcome.REVEALED, result.outcome());
 		assertSame(placement, result.placement());
-		assertTrue(state.isRevealed(4));
+		assertEquals(1, state.revealedEntryCount(4));
 	}
 
 	@Test
-	public void interactionStateStoresAndRestoresRevealedFixtureIds() {
+	public void interactionStateStoresAndRestoresRevealedEntryCounts() {
 		MissionFixtureInteractionState state = new MissionFixtureInteractionState();
-		state.markRevealed(7);
-		state.markRevealed(3);
+		state.markEntryRevealed(7, 2);
+		state.markEntryRevealed(3, 1);
 		Bundle bundle = new Bundle();
 
 		state.storeInBundle(bundle);
@@ -142,10 +185,32 @@ public class MissionFixtureInteractionTest {
 		MissionFixtureInteractionState restored = new MissionFixtureInteractionState();
 		restored.restoreFromBundle(bundle);
 
-		assertTrue(restored.isRevealed(3));
-		assertTrue(restored.isRevealed(7));
-		assertFalse(restored.isRevealed(8));
+		assertEquals(1, restored.revealedEntryCount(3));
+		assertEquals(2, restored.revealedEntryCount(7));
+		assertEquals(0, restored.revealedEntryCount(8));
+		assertFalse(restored.isRevealed(3));
 		assertEquals(Arrays.asList(3, 7), restored.revealedFixtureIds());
+	}
+
+	@Test
+	public void searchResultExposesImmutableRevealedEntries() {
+		MissionFixturePlacement placement = placement(
+				1,
+				12,
+				MissionFixtureRewardProfile.HIGH,
+				MissionFixtureArchetype.CRATE);
+		MissionFixturePlan plan = new MissionFixturePlan(Collections.singletonList(placement));
+		MissionFixtureInteractionState state = new MissionFixtureInteractionState();
+
+		MissionFixtureSearchResult result = MissionFixtureInteractions.search(plan, state, 12);
+		List<MissionSalvageEntry> newlyRevealedEntries = result.newlyRevealedEntries();
+
+		try {
+			newlyRevealedEntries.clear();
+		} catch (UnsupportedOperationException expected) {
+			return;
+		}
+		throw new AssertionError("newly revealed entries should be immutable");
 	}
 
 	private static MissionFixturePlacement placement(

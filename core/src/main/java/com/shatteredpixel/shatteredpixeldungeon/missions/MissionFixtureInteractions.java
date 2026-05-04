@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.missions;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 
+import java.util.Collections;
 import java.util.Objects;
 
 public final class MissionFixtureInteractions {
@@ -38,7 +39,11 @@ public final class MissionFixtureInteractions {
 			MissionFixtureInteractionState state,
 			int cell) {
 		MissionFixturePlacement placement = placementAt(plan, cell);
-		boolean revealed = placement != null && state(state).isRevealed(placement);
+		boolean revealed = false;
+		if (placement != null) {
+			MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
+			revealed = state(state).isRevealed(placement, contents);
+		}
 		return new MissionFixturePreview(placement, revealed);
 	}
 
@@ -52,24 +57,45 @@ public final class MissionFixtureInteractions {
 					MissionFixtureSearchOutcome.NO_FIXTURE,
 					null,
 					0f,
-					null);
+					null,
+					null,
+					Collections.<MissionSalvageEntry>emptyList(),
+					0,
+					0,
+					false);
 		}
 
 		MissionFixtureInteractionState safeState = state(state);
-		if (safeState.isRevealed(placement)) {
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
+		int revealedEntryCount = safeState.revealedEntryCount(placement);
+		int totalEntryCount = contents.entryCount();
+		if (safeState.isRevealed(placement, contents)) {
 			return new MissionFixtureSearchResult(
 					MissionFixtureSearchOutcome.ALREADY_REVEALED,
 					placement,
 					0f,
-					placement.rewardProfile());
+					placement.rewardProfile(),
+					contents,
+					Collections.<MissionSalvageEntry>emptyList(),
+					totalEntryCount,
+					0,
+					true);
 		}
 
-		safeState.markRevealed(placement);
+		MissionSalvageEntry newlyRevealedEntry = contents.entries().get(revealedEntryCount);
+		int nextRevealedEntryCount = revealedEntryCount + 1;
+		safeState.markEntryRevealed(placement, nextRevealedEntryCount);
+		int hiddenEntryCount = totalEntryCount - nextRevealedEntryCount;
 		return new MissionFixtureSearchResult(
 				MissionFixtureSearchOutcome.REVEALED,
 				placement,
 				SEARCH_TIME,
-				placement.rewardProfile());
+				placement.rewardProfile(),
+				contents,
+				Collections.singletonList(newlyRevealedEntry),
+				nextRevealedEntryCount,
+				hiddenEntryCount,
+				hiddenEntryCount == 0);
 	}
 
 	private static MissionFixturePlacement placementAt(MissionFixturePlan plan, int cell) {
