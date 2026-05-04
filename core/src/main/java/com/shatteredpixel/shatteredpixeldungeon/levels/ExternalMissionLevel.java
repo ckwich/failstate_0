@@ -33,10 +33,15 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargo;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlanner;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
@@ -44,6 +49,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
@@ -58,6 +64,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	private static final String PROFILE = "profile";
 	private static final String FIXTURE_INTERACTION_STATE = "fixture_interaction_state";
+	private static final String MISSION_CARGO = "mission_cargo";
 	private static final int MAX_GENERATION_ATTEMPTS = 100;
 	private static final int MAX_GRID_COMPATIBLE_ROOM_SIZE = 2 * GridBuilder.ROOM_SIZE - 1;
 
@@ -66,6 +73,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private MissionSectorPlan sectorPlan;
 	private MissionFixturePlan fixturePlan;
 	private MissionFixtureInteractionState fixtureInteractionState = new MissionFixtureInteractionState();
+	private MissionCargo missionCargo = new MissionCargo();
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -212,6 +220,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		sectorPlan = null;
 		fixturePlan = null;
 		fixtureInteractionState = new MissionFixtureInteractionState();
+		missionCargo = new MissionCargo();
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -417,6 +426,13 @@ public class ExternalMissionLevel extends RegularLevel {
 		return fixtureInteractionState;
 	}
 
+	public MissionCargo missionCargo() {
+		if (missionCargo == null) {
+			missionCargo = new MissionCargo();
+		}
+		return missionCargo;
+	}
+
 	public MissionFixturePreview previewMissionFixture(int cell) {
 		reconstructMissionPlanningStateIfPossible();
 		return MissionFixtureInteractions.preview(
@@ -433,6 +449,68 @@ public class ExternalMissionLevel extends RegularLevel {
 				cell);
 	}
 
+	public MissionSalvageEntry firstAvailableMissionFixtureEntry(int cell) {
+		MissionFixturePlacement placement = missionFixturePlacementAt(cell);
+		if (placement == null) {
+			return null;
+		}
+
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
+		int revealedCount = Math.min(
+				missionFixtureInteractionState().revealedEntryCount(placement),
+				contents.entryCount());
+		for (int i = 0; i < revealedCount; i++) {
+			MissionSalvageEntry entry = contents.entries().get(i);
+			if (!missionCargo().contains(entry.id())) {
+				return entry;
+			}
+		}
+		return null;
+	}
+
+	public MissionCargoResult takeMissionFixtureEntry(int cell, String entryId) {
+		MissionSalvageEntry entry = revealedMissionFixtureEntry(cell, entryId);
+		if (entry == null) {
+			return missionCargo().contains(entryId) ? MissionCargoResult.DUPLICATE : null;
+		}
+		return missionCargo().add(entry);
+	}
+
+	private MissionSalvageEntry revealedMissionFixtureEntry(int cell, String entryId) {
+		Objects.requireNonNull(entryId, "entryId");
+		MissionFixturePlacement placement = missionFixturePlacementAt(cell);
+		if (placement == null) {
+			return null;
+		}
+
+		MissionFixtureContents contents = MissionFixtureContentResolver.resolve(placement);
+		int revealedCount = Math.min(
+				missionFixtureInteractionState().revealedEntryCount(placement),
+				contents.entryCount());
+		for (int i = 0; i < revealedCount; i++) {
+			MissionSalvageEntry entry = contents.entries().get(i);
+			if (entry.id().equals(entryId)) {
+				return entry;
+			}
+		}
+		return null;
+	}
+
+	private MissionFixturePlacement missionFixturePlacementAt(int cell) {
+		reconstructMissionPlanningStateIfPossible();
+		if (fixturePlan == null) {
+			return null;
+		}
+		for (MissionFixturePlacement placement : fixturePlan.placements()) {
+			for (Integer footprintCell : placement.footprintCells()) {
+				if (footprintCell == cell) {
+					return placement;
+				}
+			}
+		}
+		return null;
+	}
+
 	public int objectiveCell() {
 		reconstructMissionPlanningStateIfPossible();
 		return objectiveCell;
@@ -443,6 +521,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		super.storeInBundle(bundle);
 		bundle.put(PROFILE, profile.id());
 		bundle.put(FIXTURE_INTERACTION_STATE, missionFixtureInteractionState());
+		bundle.put(MISSION_CARGO, missionCargo());
 	}
 
 	@Override
@@ -455,6 +534,12 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 		if (fixtureInteractionState == null) {
 			fixtureInteractionState = new MissionFixtureInteractionState();
+		}
+		if (bundle.contains(MISSION_CARGO)) {
+			missionCargo = (MissionCargo) bundle.get(MISSION_CARGO);
+		}
+		if (missionCargo == null) {
+			missionCargo = new MissionCargo();
 		}
 	}
 

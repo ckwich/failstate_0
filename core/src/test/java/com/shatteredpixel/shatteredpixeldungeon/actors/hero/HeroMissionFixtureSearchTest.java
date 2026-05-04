@@ -35,7 +35,13 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentRe
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageUse;
 import com.watabou.noosa.Game;
+
+import java.util.Collections;
+import java.util.EnumSet;
 
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -107,10 +113,12 @@ public class HeroMissionFixtureSearchTest {
 		scenario.hero.onOperateComplete();
 
 		assertEquals(0, salvageQuantity(scenario.hero));
+		assertTrue(scenario.level.missionCargo().entries().isEmpty());
 
 		completeRemainingFixtureSearch(scenario.hero);
 
 		assertEquals(0, salvageQuantity(scenario.hero));
+		assertTrue(scenario.level.missionCargo().entries().isEmpty());
 		assertEquals(1, scenario.level.missionFixtureInteractionState().revealedEntryCount(scenario.fixture));
 
 		while (!scenario.level.missionFixtureInteractionState().isRevealed(
@@ -121,9 +129,78 @@ public class HeroMissionFixtureSearchTest {
 		}
 
 		assertEquals(0, salvageQuantity(scenario.hero));
+		assertTrue(scenario.level.missionCargo().entries().isEmpty());
 		assertTrue(scenario.level.missionFixtureInteractionState().isRevealed(
 				scenario.fixture,
 				MissionFixtureContentResolver.resolve(scenario.fixture)));
+	}
+
+	@Test
+	public void tappingRevealedFixtureQueuesTakeFixtureLootAction() {
+		FixtureScenario scenario = fixtureScenario();
+		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
+
+		assertTrue(scenario.hero.handle(scenario.fixture.anchorCell()));
+
+		assertTrue(scenario.hero.curAction instanceof HeroAction.TakeFixtureLoot);
+		assertEquals(scenario.fixture.anchorCell(), scenario.hero.curAction.dst);
+		assertEquals(
+				revealedEntry.id(),
+				((HeroAction.TakeFixtureLoot) scenario.hero.curAction).entryId());
+	}
+
+	@Test
+	public void takingRevealedFixtureEntryAddsMissionCargoAndSpendsTurn() {
+		FixtureScenario scenario = fixtureScenario();
+		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
+		float cooldownBeforeTake = scenario.hero.cooldown();
+
+		scenario.hero.curAction = new HeroAction.TakeFixtureLoot(
+				scenario.fixture.anchorCell(),
+				revealedEntry.id());
+		scenario.hero.onOperateComplete();
+
+		assertTrue(scenario.level.missionCargo().contains(revealedEntry.id()));
+		assertEquals(1, scenario.level.missionCargo().entries().size());
+		assertEquals(cooldownBeforeTake + Actor.TICK, scenario.hero.cooldown(), 0.0001f);
+		assertEquals(0, salvageQuantity(scenario.hero));
+	}
+
+	@Test
+	public void takingSameFixtureEntryTwiceDoesNotDuplicateOrSpendTurn() {
+		FixtureScenario scenario = fixtureScenario();
+		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
+		scenario.hero.curAction = new HeroAction.TakeFixtureLoot(
+				scenario.fixture.anchorCell(),
+				revealedEntry.id());
+		scenario.hero.onOperateComplete();
+		float cooldownAfterTake = scenario.hero.cooldown();
+
+		scenario.hero.curAction = new HeroAction.TakeFixtureLoot(
+				scenario.fixture.anchorCell(),
+				revealedEntry.id());
+		scenario.hero.onOperateComplete();
+
+		assertTrue(scenario.level.missionCargo().contains(revealedEntry.id()));
+		assertEquals(1, scenario.level.missionCargo().entries().size());
+		assertEquals(cooldownAfterTake, scenario.hero.cooldown(), 0.0001f);
+	}
+
+	@Test
+	public void takingFixtureEntryWithoutCargoSpaceDoesNotSpendTurn() {
+		FixtureScenario scenario = fixtureScenario();
+		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
+		scenario.level.missionCargo().add(fillerEntry("packed_cargo", scenario.level.missionCargo().capacity()));
+		float cooldownBeforeTake = scenario.hero.cooldown();
+
+		scenario.hero.curAction = new HeroAction.TakeFixtureLoot(
+				scenario.fixture.anchorCell(),
+				revealedEntry.id());
+		scenario.hero.onOperateComplete();
+
+		assertFalse(scenario.level.missionCargo().contains(revealedEntry.id()));
+		assertEquals(1, scenario.level.missionCargo().entries().size());
+		assertEquals(cooldownBeforeTake, scenario.hero.cooldown(), 0.0001f);
 	}
 
 	@Test
@@ -187,6 +264,26 @@ public class HeroMissionFixtureSearchTest {
 			}
 		}
 		return quantity;
+	}
+
+	private static MissionSalvageEntry revealFirstFixtureEntry(FixtureScenario scenario) {
+		MissionSalvageEntry revealedEntry = MissionFixtureContentResolver.resolve(scenario.fixture).entries().get(0);
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		completeFullFixtureSearch(scenario.hero);
+		assertEquals(1, scenario.level.missionFixtureInteractionState().revealedEntryCount(scenario.fixture));
+		assertFalse(scenario.level.missionCargo().contains(revealedEntry.id()));
+		return revealedEntry;
+	}
+
+	private static MissionSalvageEntry fillerEntry(String id, int missionCargoSize) {
+		return new MissionSalvageEntry(
+				id,
+				"test." + id,
+				missionCargoSize,
+				1,
+				1,
+				Collections.singletonMap(MissionResourceType.SCRAP_ALLOY, 1),
+				EnumSet.of(MissionSalvageUse.PROCESS));
 	}
 
 	private static void completeRemainingFixtureSearch(Hero hero) {

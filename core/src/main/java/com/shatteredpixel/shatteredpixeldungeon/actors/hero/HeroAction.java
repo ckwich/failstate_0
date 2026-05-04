@@ -65,6 +65,19 @@ public class HeroAction {
 			return turnsRemaining;
 		}
 	}
+
+	public static class TakeFixtureLoot extends HeroAction {
+		private final String entryId;
+
+		public TakeFixtureLoot( int dst, String entryId ) {
+			this.dst = dst;
+			this.entryId = entryId;
+		}
+
+		public String entryId() {
+			return entryId;
+		}
+	}
 	
 	public static class Buy extends HeroAction {
 		public Buy( int dst ) {

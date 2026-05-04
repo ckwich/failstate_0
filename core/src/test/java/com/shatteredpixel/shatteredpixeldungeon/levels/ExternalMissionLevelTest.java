@@ -30,6 +30,7 @@ import static org.junit.Assert.fail;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
@@ -41,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchRes
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSector;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorRole;
@@ -220,6 +222,33 @@ public class ExternalMissionLevelTest {
 		MissionFixtureSearchResult restoredSearch = restored.searchMissionFixture(placement.anchorCell());
 		assertEquals(MissionFixtureSearchOutcome.REVEALED, restoredSearch.outcome());
 		assertEquals(2, restoredSearch.revealedEntryCount());
+	}
+
+	@Test
+	public void restoredIndustrialWreckageMissionPreservesMissionCargo() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel generated = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		generated.create();
+		MissionFixturePlacement placement = multiEntryPlacement(generated.missionFixturePlan());
+		MissionFixtureSearchResult search = generated.searchMissionFixture(placement.anchorCell());
+		MissionSalvageEntry entry = search.newlyRevealedEntries().get(0);
+
+		assertEquals(MissionCargoResult.ADDED, generated.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
+
+		Bundle bundle = new Bundle();
+		generated.storeInBundle(bundle);
+
+		ExternalMissionLevel restored = new ExternalMissionLevel();
+		restored.restoreFromBundle(bundle);
+
+		assertTrue(restored.missionCargo().contains(entry.id()));
+		assertEquals(entry.missionCargoSize(), restored.missionCargo().usedCapacity());
+		assertEquals(MissionCargoResult.DUPLICATE, restored.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
+		assertEquals(1, restored.missionCargo().entries().size());
 	}
 
 	@Test
