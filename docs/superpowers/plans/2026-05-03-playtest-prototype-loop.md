@@ -91,6 +91,7 @@ Do not continue implementation from an unproven failure.
 
 **Files:**
 - Create: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionResourceType.java`
+- Create: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionSalvageUse.java`
 - Create: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionSalvageEntry.java`
 - Create: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContents.java`
 - Create: `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContentResolver.java`
@@ -103,7 +104,9 @@ Test cases:
 1. Low reward fixtures produce at least one small salvage entry.
 2. High reward fixtures produce more total value than low reward fixtures.
 3. The same placement id and reward profile produce the same contents.
-4. Contents include sizes and resource yields.
+4. Contents include mission cargo size, base storage size, resource yields, value, and usability tags.
+5. Contents can report mission cargo share and base storage share against supplied capacities.
+6. The starter content set includes compact high-value entries, bulky project/crafting entries, low-value filler, and rare bulky temptation.
 
 Run:
 
@@ -125,47 +128,102 @@ public enum MissionResourceType {
 }
 ```
 
-- [ ] **Step 3: Add immutable salvage entries**
+- [ ] **Step 3: Add `MissionSalvageUse`**
+
+Use exact first values:
+
+```java
+public enum MissionSalvageUse {
+	PROCESS,
+	PROJECT_INPUT,
+	CRAFTING_INPUT,
+	ANALYSIS,
+	FIELD_UTILITY
+}
+```
+
+`FIELD_UTILITY` exists so later loot can be usable during the run. Task 1 should only tag entries; it should not implement field-use behavior.
+
+- [ ] **Step 4: Add immutable salvage entries**
 
 `MissionSalvageEntry` should include:
 
 - `id`
 - `nameKey`
-- `size`
+- `missionCargoSize`
+- `baseStorageSize`
 - `value`
 - `Map<MissionResourceType, Integer> resourceYields`
+- `EnumSet<MissionSalvageUse> uses`
 
 Validate:
 
 - `id` and `nameKey` are non-null.
-- `size` is at least `1`.
+- `missionCargoSize` is at least `1`.
+- `baseStorageSize` is at least `1`.
 - `value` is at least `0`.
 - Empty resource-yield maps are allowed only for future special entries, not first resolver outputs.
+- Empty use sets are not allowed.
 
-- [ ] **Step 4: Add fixture contents**
+Add helpers:
+
+- `float missionCargoShare(int capacity)`
+- `float baseStorageShare(int capacity)`
+
+These helpers should throw `IllegalArgumentException` if capacity is less than `1`.
+
+- [ ] **Step 5: Add fixture contents**
 
 `MissionFixtureContents` should include:
 
 - `placementId`
 - ordered `entries`
 - helper `entryCount()`
-- helper `totalSize()`
+- helper `totalMissionCargoSize()`
+- helper `totalBaseStorageSize()`
 - helper `totalValue()`
 
-- [ ] **Step 5: Add deterministic resolver**
+- [ ] **Step 6: Add deterministic resolver**
 
 `MissionFixtureContentResolver.resolve(MissionFixturePlacement placement)` should map current reward profiles to first salvage entries:
 
 | Reward profile | Entries |
 | --- | --- |
-| LOW | `Cable Spool` or `Cracked Scanner Board` |
-| MID | `Hull Plate Bundle` or `Loader Servo` |
-| HIGH | `Loader Servo` plus compact circuitry |
+| LOW | `Cable Spool` or low-condition `Hull Fasteners` |
+| MID | `Cracked Scanner Board`, `Hull Plate Bundle`, or `Loader Servo` |
+| HIGH | `Loader Servo` plus compact circuitry, or `Sealed Sensor Pack` |
 | SPECIAL | `Industrial Actuator` plus compact circuitry |
 
 Use placement id or anchor cell to choose between same-tier variants deterministically. Do not use global random state.
 
-- [ ] **Step 6: Run focused test**
+Starter entry guidance:
+
+| Salvage | Mission size | Base size | Value | Uses | Resource output |
+| --- | ---: | ---: | ---: | --- | --- |
+| Cable Spool | 1 | 1 | 1 | `PROCESS`, `PROJECT_INPUT` | Circuitry |
+| Hull Fasteners | 1 | 1 | 1 | `PROCESS` | Scrap Alloy |
+| Cracked Scanner Board | 1 | 1 | 2 | `PROCESS`, `ANALYSIS`, `PROJECT_INPUT` | Circuitry |
+| Loader Servo | 2 | 2 | 3 | `PROCESS`, `CRAFTING_INPUT` | Scrap Alloy, Circuitry |
+| Hull Plate Bundle | 3 | 3 | 3 | `PROCESS`, `PROJECT_INPUT` | Scrap Alloy |
+| Biomass Sample | 1 | 1 | 2 | `PROCESS`, `ANALYSIS` | Biomass |
+| Sealed Sensor Pack | 1 | 1 | 4 | `ANALYSIS`, `CRAFTING_INPUT` | Circuitry |
+| Industrial Actuator | 4 | 4 | 6 | `PROJECT_INPUT`, `CRAFTING_INPUT` | Scrap Alloy, Circuitry |
+
+With first mission capacity `8`, entry mission-share examples are:
+
+- Size `1`: 12.5%
+- Size `2`: 25%
+- Size `3`: 37.5%
+- Size `4`: 50%
+
+With first base storage capacity `80`, entry base-share examples are:
+
+- Size `1`: 1.25%
+- Size `2`: 2.5%
+- Size `3`: 3.75%
+- Size `4`: 5%
+
+- [ ] **Step 7: Run focused test**
 
 Run:
 
@@ -175,10 +233,10 @@ Run:
 
 Expected: `BUILD SUCCESSFUL`.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 8: Commit**
 
 ```powershell
-git add core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionResourceType.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionSalvageEntry.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContents.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContentResolver.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContentResolverTest.java
+git add core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionResourceType.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionSalvageUse.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionSalvageEntry.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContents.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContentResolver.java core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/missions/MissionFixtureContentResolverTest.java
 git commit -m "Add fixture salvage contents"
 ```
 
@@ -708,6 +766,7 @@ Expected:
 Spec coverage:
 
 - Hidden salvage contents are covered by Task 1.
+- Extraction-loot research requirements are covered by Task 1 fields for mission cargo size, base storage size, value, resource yields, and usability.
 - Search reveal is covered by Task 2.
 - Cargo capacity and explicit pickup are covered by Tasks 3 and 4.
 - Extraction/resource conversion is covered by Task 5.

@@ -55,16 +55,37 @@ If the player reaches exfil, carried cargo converts into station resources. If t
 
 Field loot should be physical and specific. Station resources should be processed outputs.
 
+### Extraction Loot Research Inputs
+
+Task 1 should be informed by other extraction inventories without copying their economies.
+
+Research snapshot:
+
+1. Escape from Tarkov separates large base stash storage from risky in-raid carried storage. Stashes range from 10x30 to 10x72 cells, can be upgraded, and in-raid inventory can be lost except for limited secure containers. Its loot containers also have their own grid sizes and content families, such as technical crates, ration crates, safes, weapon boxes, bodies, and sports bags.
+2. Dark and Darker makes per-slot value a visible player skill. Its run inventory has 50 slots, and smaller treasures can outperform larger treasures by value density even when the larger object looks more impressive.
+3. Marauders backpack data exposes useful "container efficiency": a bag's carried capacity is measured against the bag's own footprint. This supports the idea that future cargo expansions should be discoverable base/loadout improvements, not free global capacity.
+4. The Cycle: Frontier uses weight capacity instead of grid shape, and fullness affects movement/noise. Failstate 0 does not need weight simulation now, but cargo fullness can later feed alert or mobility pressure.
+5. Gray Zone Warfare reinforces the split between base locker size, carried equipment containers, and secure lockboxes. Failstate 0's fixed/crafted capsules should fill the secure-loot role later, while normal mission cargo remains losable.
+
+Design implications for Failstate 0:
+
+1. Every salvage entry needs mission cargo size, base storage size, value, resource yield, and usability.
+2. Mission cargo percentage should be easy to compute. With first capacity `8`, size `1` is 12.5%, size `2` is 25%, size `3` is 37.5%, and size `4` is 50%.
+3. Base storage percentage should also be easy to compute. With first base storage capacity `80`, size `1` is 1.25%, size `2` is 2.5%, size `3` is 3.75%, and size `4` is 5%.
+4. Compact loot should not always be trash, and bulky loot should not always be best. The decision space needs compact high-value data/electronics, bulky project-solving machinery, low-value filler, and rare high-value bulky temptations.
+5. Fixture archetypes should bias content families without revealing value. A technical console should skew Circuitry/Data-style output; a crate stack should skew Scrap Alloy/heavy parts; a bio growth should skew Biomass. The exact value stays hidden until search reveal.
+6. Some salvage should be immediately useful for projects, some should process into resources, some should be analysis/crafting material later, and some should be poor value unless a specific project wants it.
+
 Initial field salvage examples:
 
-| Salvage | Size | Value | Resource output |
-| --- | ---: | ---: | --- |
-| Hull Plate Bundle | 3 | 3 | Scrap Alloy |
-| Loader Servo | 2 | 3 | Scrap Alloy, Circuitry |
-| Cracked Scanner Board | 1 | 2 | Circuitry |
-| Cable Spool | 1 | 1 | Circuitry |
-| Biomass Sample | 1 | 2 | Biomass |
-| Industrial Actuator | 4 | 6 | Scrap Alloy, Circuitry |
+| Salvage | Mission size | Base size | Mission share | Base share | Value | Usability | Resource output |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Hull Plate Bundle | 3 | 3 | 37.5% | 3.75% | 3 | Process, project input | Scrap Alloy |
+| Loader Servo | 2 | 2 | 25% | 2.5% | 3 | Process, crafting input | Scrap Alloy, Circuitry |
+| Cracked Scanner Board | 1 | 1 | 12.5% | 1.25% | 2 | Process, analysis, project input | Circuitry |
+| Cable Spool | 1 | 1 | 12.5% | 1.25% | 1 | Process, project input | Circuitry |
+| Biomass Sample | 1 | 1 | 12.5% | 1.25% | 2 | Process, analysis | Biomass |
+| Industrial Actuator | 4 | 4 | 50% | 5% | 6 | Project input, crafting input | Scrap Alloy, Circuitry |
 
 Initial cargo rules:
 
@@ -77,6 +98,15 @@ Initial cargo rules:
 7. Extracted cargo converts to station resources through a deterministic processor.
 
 Do not use cash. The Tarkov influence is physical item pressure, not money. A trade beacon or market beacon remains a later station unlock.
+
+Research references:
+
+- Escape from Tarkov Looting: https://escapefromtarkov.fandom.com/wiki/Looting
+- Dark and Darker loot value guide: https://www.studioloot.com/dark-and-darker/articles/maximizing-loot-value-guide/
+- Dark and Darker Treasure: https://darkanddarker.wiki.spellsandguns.com/Treasure
+- Marauders Backpacks: https://marauders.fandom.com/wiki/Backpacks
+- The Cycle: Frontier Backpack: https://thecyclefrontier.fandom.com/wiki/Backpack
+- Gray Zone Warfare Looting: https://gray-zone-warfare.fandom.com/wiki/Looting
 
 ## Search Reveal Model
 
