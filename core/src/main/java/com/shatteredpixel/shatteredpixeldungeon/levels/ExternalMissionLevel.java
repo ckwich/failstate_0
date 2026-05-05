@@ -34,8 +34,10 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargo;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoProcessor;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
@@ -48,6 +50,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchRes
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
@@ -433,6 +436,29 @@ public class ExternalMissionLevel extends RegularLevel {
 		return missionCargo;
 	}
 
+	public MissionExtractionResult extractMissionCargo() {
+		MissionCargo cargo = missionCargo();
+		MissionResourceLedger resources = MissionCargoProcessor.process(cargo);
+		MissionExtractionResult result = new MissionExtractionResult(
+				true,
+				resources,
+				cargo.totalValue(),
+				cargo.entries().size());
+		missionCargo = new MissionCargo();
+		return result;
+	}
+
+	public MissionExtractionResult failMissionCargo() {
+		MissionCargo cargo = missionCargo();
+		MissionExtractionResult result = new MissionExtractionResult(
+				false,
+				new MissionResourceLedger(),
+				cargo.totalValue(),
+				cargo.entries().size());
+		missionCargo = new MissionCargo();
+		return result;
+	}
+
 	public MissionFixturePreview previewMissionFixture(int cell) {
 		reconstructMissionPlanningStateIfPossible();
 		return MissionFixtureInteractions.preview(
@@ -514,6 +540,11 @@ public class ExternalMissionLevel extends RegularLevel {
 	public int objectiveCell() {
 		reconstructMissionPlanningStateIfPossible();
 		return objectiveCell;
+	}
+
+	public int exfilCell() {
+		reconstructMissionPlanningStateIfPossible();
+		return exit();
 	}
 
 	@Override

@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
@@ -47,6 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSector;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorRole;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSize;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
@@ -252,6 +254,66 @@ public class ExternalMissionLevelTest {
 	}
 
 	@Test
+	public void successfulExtractionReturnsResourcesAndClearsMissionCargo() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		MissionSalvageEntry entry = revealAndTakeFirstFixtureEntry(level);
+
+		MissionExtractionResult result = level.extractMissionCargo();
+
+		assertTrue(result.success());
+		assertEquals(1, result.cargoEntries());
+		assertEquals(entry.value(), result.cargoValue());
+		for (MissionResourceType type : MissionResourceType.values()) {
+			assertEquals((int) entry.resourceYields().getOrDefault(type, 0), result.resources().amount(type));
+		}
+		assertTrue(level.missionCargo().entries().isEmpty());
+		assertEquals(0, level.missionCargo().usedCapacity());
+	}
+
+	@Test
+	public void failedExtractionDiscardsCargoWithoutResources() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		MissionSalvageEntry entry = revealAndTakeFirstFixtureEntry(level);
+
+		MissionExtractionResult result = level.failMissionCargo();
+
+		assertFalse(result.success());
+		assertEquals(1, result.cargoEntries());
+		assertEquals(entry.value(), result.cargoValue());
+		assertTrue(result.resources().isEmpty());
+		assertTrue(level.missionCargo().entries().isEmpty());
+		assertEquals(0, level.missionCargo().usedCapacity());
+	}
+
+	@Test
+	public void externalMissionReportsExfilCellFromRoute() {
+		Dungeon.seed = 123456789L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		assertEquals(level.exit(), level.exfilCell());
+		assertNotEquals(level.entrance(), level.exfilCell());
+		assertTrue(level.exfilCell() >= 0);
+		assertTrue(level.exfilCell() < level.length());
+	}
+
+	@Test
 	public void throwsClearExceptionWhenRouteValidationCannotSucceed() {
 		Dungeon.seed = 1357913579L;
 		Dungeon.depth = 1;
@@ -306,6 +368,14 @@ public class ExternalMissionLevelTest {
 			}
 		}
 		throw new AssertionError("fixture plan has no multi-entry placement");
+	}
+
+	private static MissionSalvageEntry revealAndTakeFirstFixtureEntry(ExternalMissionLevel level) {
+		MissionFixturePlacement placement = multiEntryPlacement(level.missionFixturePlan());
+		MissionFixtureSearchResult search = level.searchMissionFixture(placement.anchorCell());
+		MissionSalvageEntry entry = search.newlyRevealedEntries().get(0);
+		assertEquals(MissionCargoResult.ADDED, level.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
+		return entry;
 	}
 
 	@SuppressWarnings("unchecked")
