@@ -1,0 +1,167 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.station;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
+import com.watabou.utils.Bundle;
+
+import org.junit.Test;
+
+public class StationStateTest {
+
+	@Test
+	public void stationStartsWithZeroResourcesAndIncompleteProjects() {
+		StationState station = new StationState();
+
+		for (MissionResourceType type : MissionResourceType.values()) {
+			assertEquals(0, station.resourceAmount(type));
+		}
+		for (StationProjectId id : StationProjectId.values()) {
+			StationProject project = StationProject.definition(id);
+			assertFalse(station.isProjectComplete(id));
+			assertFalse(station.isUnlocked(project.unlockKey()));
+		}
+	}
+
+	@Test
+	public void applyingExtractionLedgerIncreasesStationResources() {
+		StationState station = new StationState();
+
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(5, 3, 2),
+				10,
+				4));
+
+		assertEquals(5, station.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(3, station.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertEquals(2, station.resourceAmount(MissionResourceType.BIOMASS));
+	}
+
+	@Test
+	public void projectDefinitionsUsePrototypeCosts() {
+		assertProject(
+				StationProject.definition(StationProjectId.LIFE_SUPPORT),
+				"life_support",
+				4,
+				2,
+				1);
+		assertProject(
+				StationProject.definition(StationProjectId.ARMORY),
+				"armory",
+				3,
+				3,
+				0);
+		assertProject(
+				StationProject.definition(StationProjectId.HANGAR),
+				"hangar",
+				6,
+				4,
+				0);
+	}
+
+	@Test
+	public void completingProjectConsumesResourcesAndSetsUnlockFlag() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(4, 2, 1),
+				7,
+				3));
+
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+
+		assertTrue(station.isProjectComplete(StationProjectId.LIFE_SUPPORT));
+		assertTrue(station.isUnlocked("life_support"));
+		assertEquals(0, station.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(0, station.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertEquals(0, station.resourceAmount(MissionResourceType.BIOMASS));
+	}
+
+	@Test
+	public void completingProjectRejectsInsufficientResourcesWithoutMutation() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(3, 2, 1),
+				6,
+				2));
+
+		assertFalse(station.completeProject(StationProjectId.LIFE_SUPPORT));
+
+		assertFalse(station.isProjectComplete(StationProjectId.LIFE_SUPPORT));
+		assertFalse(station.isUnlocked("life_support"));
+		assertEquals(3, station.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(2, station.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertEquals(1, station.resourceAmount(MissionResourceType.BIOMASS));
+	}
+
+	@Test
+	public void stationStateStoresAndRestoresThroughBundle() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(10, 10, 2),
+				22,
+				5));
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+
+		Bundle bundle = new Bundle();
+		station.storeInBundle(bundle);
+
+		StationState restored = new StationState();
+		restored.restoreFromBundle(bundle);
+
+		assertTrue(restored.isProjectComplete(StationProjectId.LIFE_SUPPORT));
+		assertTrue(restored.isUnlocked("life_support"));
+		assertFalse(restored.isProjectComplete(StationProjectId.ARMORY));
+		assertEquals(6, restored.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(8, restored.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertEquals(1, restored.resourceAmount(MissionResourceType.BIOMASS));
+	}
+
+	private static MissionResourceLedger resources(int scrapAlloy, int circuitry, int biomass) {
+		MissionResourceLedger resources = new MissionResourceLedger();
+		resources.add(MissionResourceType.SCRAP_ALLOY, scrapAlloy);
+		resources.add(MissionResourceType.CIRCUITRY, circuitry);
+		resources.add(MissionResourceType.BIOMASS, biomass);
+		return resources;
+	}
+
+	private static void assertProject(
+			StationProject project,
+			String unlockKey,
+			int scrapAlloy,
+			int circuitry,
+			int biomass) {
+		assertEquals(unlockKey, project.unlockKey());
+		assertEquals(scrapAlloy, project.cost().amount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(circuitry, project.cost().amount(MissionResourceType.CIRCUITRY));
+		assertEquals(biomass, project.cost().amount(MissionResourceType.BIOMASS));
+	}
+}
