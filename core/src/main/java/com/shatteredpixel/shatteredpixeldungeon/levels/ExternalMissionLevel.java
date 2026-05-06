@@ -547,9 +547,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	}
 
 	private void applyMissionAlert(MissionAlertEvent event, int times) {
-		for (int i = 0; i < times; i++) {
-			applyMissionAlert(event);
-		}
+		missionAlertState().apply(event, times);
 	}
 
 	private void applyMissionPickupAlert(
@@ -559,11 +557,16 @@ public class ExternalMissionLevel extends RegularLevel {
 		if (placement == null) {
 			return;
 		}
-		if (placement.rewardProfile().highValue()) {
+		boolean highValue = placement.rewardProfile().highValue();
+		boolean objective = placement.tag() == MissionFixtureTag.OPTIONAL_OBJECTIVE
+				|| placement.tag() == MissionFixtureTag.SPECIAL_FIND;
+		if (highValue && objective) {
+			missionAlertState().apply(
+					MissionAlertEvent.HIGH_VALUE_PICKUP,
+					MissionAlertEvent.OBJECTIVE_PICKUP);
+		} else if (highValue) {
 			applyMissionAlert(MissionAlertEvent.HIGH_VALUE_PICKUP);
-		}
-		if (placement.tag() == MissionFixtureTag.OPTIONAL_OBJECTIVE
-				|| placement.tag() == MissionFixtureTag.SPECIAL_FIND) {
+		} else if (objective) {
 			applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
 		}
 	}

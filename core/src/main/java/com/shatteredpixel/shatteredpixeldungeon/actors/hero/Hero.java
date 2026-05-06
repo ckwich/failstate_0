@@ -162,12 +162,14 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertFeedback;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchFeedback;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
-import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -2595,13 +2597,18 @@ public class Hero extends Char {
 			return null;
 		}
 
-		MissionFixtureSearchResult result = ((ExternalMissionLevel) Dungeon.level).searchMissionFixture(cell);
+		ExternalMissionLevel level = (ExternalMissionLevel) Dungeon.level;
+		MissionAlertReport previousAlert = level.missionAlertReport();
+		MissionFixtureSearchResult result = level.searchMissionFixture(cell);
 		if (result.outcome() == MissionFixtureSearchOutcome.NO_FIXTURE) {
 			return result;
 		}
 
 		GameScene.updateMap(cell);
 		logMissionFixtureSearch(result);
+		if (result.outcome() == MissionFixtureSearchOutcome.REVEALED) {
+			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
+		}
 
 		if (result.timeCost() > 0f) {
 			Invisibility.dispel();
@@ -2616,11 +2623,14 @@ public class Hero extends Char {
 			return null;
 		}
 
-		MissionCargoResult result = ((ExternalMissionLevel) Dungeon.level).takeMissionFixtureEntry(cell, entryId);
+		ExternalMissionLevel level = (ExternalMissionLevel) Dungeon.level;
+		MissionAlertReport previousAlert = level.missionAlertReport();
+		MissionCargoResult result = level.takeMissionFixtureEntry(cell, entryId);
 		GameScene.updateMap(cell);
 		logMissionFixtureTake(result);
 
 		if (result == MissionCargoResult.ADDED) {
+			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
 			Invisibility.dispel();
 			spend(Actor.TICK);
 		} else {
@@ -2664,6 +2674,26 @@ public class Hero extends Char {
 			GLog.w(Messages.get(this, "fixture_cargo_full"));
 		} else {
 			GLog.i(Messages.get(this, "fixture_cargo_duplicate"));
+		}
+	}
+
+	private void logMissionAlertFeedback(
+			MissionAlertReport previousAlert,
+			MissionAlertReport currentAlert) {
+		if (Gdx.app == null) {
+			return;
+		}
+
+		MissionAlertFeedback feedback = MissionAlertFeedback.forTransition(previousAlert, currentAlert);
+		if (!feedback.visible()) {
+			return;
+		}
+
+		String message = Messages.get(this, feedback.messageKey());
+		if (feedback.severity() == MissionAlertFeedback.Severity.CRITICAL) {
+			GLog.n(message);
+		} else {
+			GLog.w(message);
 		}
 	}
 

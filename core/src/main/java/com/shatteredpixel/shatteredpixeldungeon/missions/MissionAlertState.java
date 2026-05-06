@@ -75,6 +75,29 @@ public final class MissionAlertState implements Bundlable {
 		return lastCrossedThresholds;
 	}
 
+	public List<Integer> apply(MissionAlertEvent event, int times) {
+		Objects.requireNonNull(event, "event");
+		if (times < 0) {
+			throw new IllegalArgumentException("times must not be negative");
+		}
+		ArrayList<Integer> crossings = new ArrayList<>();
+		for (int i = 0; i < times; i++) {
+			crossings.addAll(apply(event));
+		}
+		lastCrossedThresholds = Collections.unmodifiableList(crossings);
+		return lastCrossedThresholds;
+	}
+
+	public List<Integer> apply(MissionAlertEvent... events) {
+		Objects.requireNonNull(events, "events");
+		ArrayList<Integer> crossings = new ArrayList<>();
+		for (MissionAlertEvent event : events) {
+			crossings.addAll(apply(event));
+		}
+		lastCrossedThresholds = Collections.unmodifiableList(crossings);
+		return lastCrossedThresholds;
+	}
+
 	public List<Integer> crossedThresholds() {
 		return lastCrossedThresholds;
 	}

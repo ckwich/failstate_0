@@ -111,6 +111,34 @@ public class MissionAlertStateTest {
 	}
 
 	@Test
+	public void repeatedApplyReportsThresholdsCrossedDuringWholeAction() {
+		MissionAlertState state = new MissionAlertState();
+
+		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
+		assertEquals(Collections.singletonList(120), state.apply(MissionAlertEvent.SEARCH_TICK, 3));
+
+		MissionAlertReport report = state.report();
+		assertEquals(130, report.alertValue());
+		assertEquals(MissionAlertBand.ELEVATED, report.band());
+		assertEquals(Collections.singletonList(120), report.crossedThresholds());
+	}
+
+	@Test
+	public void sequenceApplyReportsThresholdsCrossedDuringWholeAction() {
+		MissionAlertState state = new MissionAlertState();
+
+		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
+		assertEquals(
+				Collections.singletonList(120),
+				state.apply(MissionAlertEvent.HIGH_VALUE_PICKUP, MissionAlertEvent.OBJECTIVE_PICKUP));
+
+		MissionAlertReport report = state.report();
+		assertEquals(180, report.alertValue());
+		assertEquals(MissionAlertBand.ELEVATED, report.band());
+		assertEquals(Collections.singletonList(120), report.crossedThresholds());
+	}
+
+	@Test
 	public void reportShowsCurrentBandAndNextThreshold() {
 		MissionAlertState state = new MissionAlertState();
 

@@ -284,6 +284,27 @@ public class ExternalMissionLevelTest {
 	}
 
 	@Test
+	public void searchingMissionFixtureReportsThresholdCrossedDuringAnySearchTick() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		MissionFixturePlacement placement = multiEntryPlacement(level.missionFixturePlan());
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+
+		level.searchMissionFixture(placement.anchorCell());
+		MissionAlertReport report = level.missionAlertReport();
+
+		assertEquals(130, report.alertValue());
+		assertEquals(MissionAlertBand.ELEVATED, report.band());
+		assertEquals(Collections.singletonList(120), report.crossedThresholds());
+	}
+
+	@Test
 	public void missionAlertReportReflectsLatestMissionPressure() {
 		Dungeon.seed = 2468024680L;
 		Dungeon.depth = 1;
