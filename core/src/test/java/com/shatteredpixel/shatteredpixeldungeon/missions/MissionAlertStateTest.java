@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.missions;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.watabou.utils.Bundle;
@@ -43,50 +44,63 @@ public class MissionAlertStateTest {
 		assertEquals(1, state.alertValue());
 
 		state.apply(MissionAlertEvent.SEARCH_TICK);
-		assertEquals(4, state.alertValue());
+		assertEquals(11, state.alertValue());
 
 		state.apply(MissionAlertEvent.MANUAL_WEAPON_FIRE);
-		assertEquals(8, state.alertValue());
+		assertEquals(31, state.alertValue());
 
 		state.apply(MissionAlertEvent.HIGH_VALUE_PICKUP);
-		assertEquals(13, state.alertValue());
+		assertEquals(61, state.alertValue());
 
 		state.apply(MissionAlertEvent.OBJECTIVE_PICKUP);
-		assertEquals(21, state.alertValue());
+		assertEquals(111, state.alertValue());
+	}
+
+	@Test
+	public void alertSwarmTuningTreatsTurnsAsBackgroundPressure() {
+		MissionAlertTuning tuning = MissionAlertTuning.forProfile(
+				MissionProfiles.industrialWreckageFreighterSpine());
+
+		assertArrayEquals(new int[] {120, 240, 360, 480}, tuning.thresholds());
+		assertEquals(1, tuning.eventPressure(MissionAlertEvent.TURN_SPENT));
+		assertEquals(10, tuning.eventPressure(MissionAlertEvent.SEARCH_TICK));
+		assertEquals(20, tuning.eventPressure(MissionAlertEvent.MANUAL_WEAPON_FIRE));
+		assertEquals(30, tuning.eventPressure(MissionAlertEvent.HIGH_VALUE_PICKUP));
+		assertEquals(50, tuning.eventPressure(MissionAlertEvent.OBJECTIVE_PICKUP));
+		assertTrue(
+				tuning.eventPressure(MissionAlertEvent.TURN_SPENT)
+						< tuning.eventPressure(MissionAlertEvent.SEARCH_TICK));
 	}
 
 	@Test
 	public void thresholdsReportEachCrossingExactlyOnce() {
 		MissionAlertState state = new MissionAlertState();
 
-		applyTimes(state, MissionAlertEvent.SEARCH_TICK, 8);
-		assertEquals(24, state.alertValue());
+		applyTimes(state, MissionAlertEvent.TURN_SPENT, 119);
+		assertEquals(119, state.alertValue());
 		assertTrue(state.crossedThresholds().isEmpty());
 
-		assertEquals(Collections.singletonList(25), state.apply(MissionAlertEvent.TURN_SPENT));
-		assertEquals(Collections.singletonList(25), state.crossedThresholds());
+		assertEquals(Collections.singletonList(120), state.apply(MissionAlertEvent.TURN_SPENT));
+		assertEquals(Collections.singletonList(120), state.crossedThresholds());
 		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.TURN_SPENT));
 
 		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
-		assertEquals(Arrays.asList(50), state.apply(MissionAlertEvent.OBJECTIVE_PICKUP));
+		assertEquals(Arrays.asList(240), state.apply(MissionAlertEvent.MANUAL_WEAPON_FIRE));
+		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.TURN_SPENT));
+
+		applyTimes(state, MissionAlertEvent.HIGH_VALUE_PICKUP, 3);
+		assertEquals(Arrays.asList(360), state.apply(MissionAlertEvent.HIGH_VALUE_PICKUP));
 		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.TURN_SPENT));
 
 		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
-		assertEquals(Arrays.asList(75), state.apply(MissionAlertEvent.OBJECTIVE_PICKUP));
-		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.TURN_SPENT));
-
-		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
-		assertEquals(Arrays.asList(100), state.apply(MissionAlertEvent.OBJECTIVE_PICKUP));
+		assertEquals(Arrays.asList(480), state.apply(MissionAlertEvent.MANUAL_WEAPON_FIRE));
 		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.OBJECTIVE_PICKUP));
 	}
 
 	@Test
 	public void alertStateStoresAndRestoresThroughBundle() {
 		MissionAlertState state = new MissionAlertState();
-		applyTimes(state, MissionAlertEvent.SEARCH_TICK, 8);
-		state.apply(MissionAlertEvent.TURN_SPENT);
-		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 3);
-		state.apply(MissionAlertEvent.TURN_SPENT);
+		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 5);
 
 		Bundle bundle = new Bundle();
 		state.storeInBundle(bundle);
@@ -94,12 +108,12 @@ public class MissionAlertStateTest {
 		MissionAlertState restored = new MissionAlertState();
 		restored.restoreFromBundle(bundle);
 
-		assertEquals(50, restored.alertValue());
+		assertEquals(250, restored.alertValue());
 		assertEquals(Collections.emptyList(), restored.crossedThresholds());
 		assertEquals(Collections.emptyList(), restored.apply(MissionAlertEvent.TURN_SPENT));
 
 		applyTimes(restored, MissionAlertEvent.OBJECTIVE_PICKUP, 2);
-		assertEquals(Collections.singletonList(75), restored.apply(MissionAlertEvent.OBJECTIVE_PICKUP));
+		assertEquals(Collections.singletonList(360), restored.apply(MissionAlertEvent.MANUAL_WEAPON_FIRE));
 	}
 
 	private static void applyTimes(MissionAlertState state, MissionAlertEvent event, int times) {

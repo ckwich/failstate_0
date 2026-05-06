@@ -36,11 +36,23 @@ public final class MissionAlertState implements Bundlable {
 	private static final String ALERT_VALUE = "alert_value";
 	private static final String CROSSED_THRESHOLDS = "crossed_thresholds";
 
-	private static final int[] THRESHOLDS = {25, 50, 75, 100};
-
+	private MissionAlertTuning tuning;
 	private int alertValue;
 	private final Set<Integer> crossedThresholds = new HashSet<>();
 	private List<Integer> lastCrossedThresholds = Collections.emptyList();
+
+	public MissionAlertState() {
+		this(MissionAlertTuning.forPressureModel(MissionPressureModel.ALERT_SWARM));
+	}
+
+	public MissionAlertState(MissionAlertTuning tuning) {
+		configure(tuning);
+	}
+
+	public MissionAlertState configure(MissionAlertTuning tuning) {
+		this.tuning = Objects.requireNonNull(tuning, "tuning");
+		return this;
+	}
 
 	public int alertValue() {
 		return alertValue;
@@ -52,7 +64,7 @@ public final class MissionAlertState implements Bundlable {
 		alertValue += alertFor(event);
 
 		ArrayList<Integer> crossings = new ArrayList<>();
-		for (int threshold : THRESHOLDS) {
+		for (int threshold : tuning.thresholds()) {
 			if (previousAlertValue < threshold
 					&& alertValue >= threshold
 					&& crossedThresholds.add(threshold)) {
@@ -92,7 +104,7 @@ public final class MissionAlertState implements Bundlable {
 
 	private int[] storedCrossedThresholds() {
 		ArrayList<Integer> thresholds = new ArrayList<>();
-		for (int threshold : THRESHOLDS) {
+		for (int threshold : tuning.thresholds()) {
 			if (crossedThresholds.contains(threshold)) {
 				thresholds.add(threshold);
 			}
@@ -104,8 +116,8 @@ public final class MissionAlertState implements Bundlable {
 		return stored;
 	}
 
-	private static boolean isKnownThreshold(int threshold) {
-		for (int knownThreshold : THRESHOLDS) {
+	private boolean isKnownThreshold(int threshold) {
+		for (int knownThreshold : tuning.thresholds()) {
 			if (knownThreshold == threshold) {
 				return true;
 			}
@@ -113,20 +125,7 @@ public final class MissionAlertState implements Bundlable {
 		return false;
 	}
 
-	private static int alertFor(MissionAlertEvent event) {
-		switch (event) {
-			case TURN_SPENT:
-				return 1;
-			case SEARCH_TICK:
-				return 3;
-			case MANUAL_WEAPON_FIRE:
-				return 4;
-			case HIGH_VALUE_PICKUP:
-				return 5;
-			case OBJECTIVE_PICKUP:
-				return 8;
-			default:
-				throw new IllegalArgumentException("Unhandled alert event: " + event);
-		}
+	private int alertFor(MissionAlertEvent event) {
+		return tuning.eventPressure(event);
 	}
 }

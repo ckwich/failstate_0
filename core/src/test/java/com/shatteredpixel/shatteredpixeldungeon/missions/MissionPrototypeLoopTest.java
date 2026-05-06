@@ -59,6 +59,8 @@ public class MissionPrototypeLoopTest {
 
 		assertEquals(MissionFixtureSearchOutcome.REVEALED, searchResult.outcome());
 		assertEquals(1, searchResult.newlyRevealedEntries().size());
+		assertTrue(level.missionAlertState().alertValue() > 0);
+		assertTrue(level.missionAlertState().crossedThresholds().isEmpty());
 		MissionSalvageEntry entry = searchResult.newlyRevealedEntries().get(0);
 
 		MissionCargoResult cargoResult = loop.takeFirstRevealedEntry(level, searchResult);

@@ -31,15 +31,21 @@ import static org.junit.Assert.fail;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureIntent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureRewardProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureTag;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
@@ -59,6 +65,7 @@ import org.junit.Test;
 
 import java.lang.reflect.Field;
 import java.util.ArrayDeque;
+import java.util.Collections;
 
 public class ExternalMissionLevelTest {
 
@@ -254,6 +261,75 @@ public class ExternalMissionLevelTest {
 	}
 
 	@Test
+	public void searchingMissionFixtureAppliesSearchAlertPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		MissionFixturePlacement placement = multiEntryPlacement(level.missionFixturePlan());
+
+		MissionFixtureSearchResult search = level.searchMissionFixture(placement.anchorCell());
+
+		assertEquals(MissionFixtureSearchOutcome.REVEALED, search.outcome());
+		assertEquals(
+				level.missionAlertTuning().eventPressure(MissionAlertEvent.SEARCH_TICK)
+						* MissionFixtureInteractions.SEARCH_TURNS,
+				level.missionAlertState().alertValue());
+		assertTrue(level.missionAlertState().crossedThresholds().isEmpty());
+	}
+
+	@Test
+	public void takingObjectiveHighValueFixtureEntryAddsPickupAlertPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		MissionFixturePlacement placement = objectiveHighValuePlacement(level);
+		replaceFixturePlan(level, new MissionFixturePlan(Collections.singletonList(placement)));
+		MissionFixtureSearchResult search = level.searchMissionFixture(placement.anchorCell());
+		MissionSalvageEntry entry = search.newlyRevealedEntries().get(0);
+		int alertBeforeTake = level.missionAlertState().alertValue();
+
+		assertEquals(MissionCargoResult.ADDED, level.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
+
+		assertEquals(
+				alertBeforeTake
+						+ level.missionAlertTuning().eventPressure(MissionAlertEvent.HIGH_VALUE_PICKUP)
+						+ level.missionAlertTuning().eventPressure(MissionAlertEvent.OBJECTIVE_PICKUP),
+				level.missionAlertState().alertValue());
+	}
+
+	@Test
+	public void restoredIndustrialWreckageMissionPreservesAlertState() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel generated = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		generated.create();
+		generated.recordMissionTurnSpent();
+		MissionFixturePlacement placement = multiEntryPlacement(generated.missionFixturePlan());
+		generated.searchMissionFixture(placement.anchorCell());
+		int alertBeforeStore = generated.missionAlertState().alertValue();
+
+		Bundle bundle = new Bundle();
+		generated.storeInBundle(bundle);
+
+		ExternalMissionLevel restored = new ExternalMissionLevel();
+		restored.restoreFromBundle(bundle);
+
+		assertEquals(alertBeforeStore, restored.missionAlertState().alertValue());
+		assertEquals(Collections.emptyList(), restored.missionAlertState().crossedThresholds());
+	}
+
+	@Test
 	public void successfulExtractionReturnsResourcesAndClearsMissionCargo() {
 		Dungeon.seed = 2468024680L;
 		Dungeon.depth = 1;
@@ -376,6 +452,43 @@ public class ExternalMissionLevelTest {
 		MissionSalvageEntry entry = search.newlyRevealedEntries().get(0);
 		assertEquals(MissionCargoResult.ADDED, level.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
 		return entry;
+	}
+
+	private static MissionFixturePlacement objectiveHighValuePlacement(ExternalMissionLevel level) {
+		int cell = firstPassableNonTransitionCell(level);
+		return new MissionFixturePlacement(
+				1,
+				MissionFixtureTag.OPTIONAL_OBJECTIVE,
+				MissionFixtureIntent.SIDE_REWARD,
+				MissionSectorRole.LOOT_BRANCH,
+				false,
+				true,
+				cell,
+				new int[] {cell},
+				false,
+				false,
+				false,
+				MissionFixtureRewardProfile.HIGH,
+				MissionFixtureArchetype.DAMAGED_CONSOLE);
+	}
+
+	private static int firstPassableNonTransitionCell(ExternalMissionLevel level) {
+		for (int cell = 0; cell < level.length(); cell++) {
+			if (level.passable[cell] && cell != level.entrance() && cell != level.exit()) {
+				return cell;
+			}
+		}
+		throw new AssertionError("level has no passable fixture test cell");
+	}
+
+	private static void replaceFixturePlan(ExternalMissionLevel level, MissionFixturePlan fixturePlan) {
+		try {
+			Field field = ExternalMissionLevel.class.getDeclaredField("fixturePlan");
+			field.setAccessible(true);
+			field.set(level, fixturePlan);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	@SuppressWarnings("unchecked")

@@ -33,6 +33,9 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertState;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertTuning;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargo;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoProcessor;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
@@ -46,7 +49,9 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlacement;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePlanner;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureTag;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -61,6 +66,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class ExternalMissionLevel extends RegularLevel {
@@ -68,6 +74,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private static final String PROFILE = "profile";
 	private static final String FIXTURE_INTERACTION_STATE = "fixture_interaction_state";
 	private static final String MISSION_CARGO = "mission_cargo";
+	private static final String MISSION_ALERT_STATE = "mission_alert_state";
 	private static final int MAX_GENERATION_ATTEMPTS = 100;
 	private static final int MAX_GRID_COMPATIBLE_ROOM_SIZE = 2 * GridBuilder.ROOM_SIZE - 1;
 
@@ -77,6 +84,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private MissionFixturePlan fixturePlan;
 	private MissionFixtureInteractionState fixtureInteractionState = new MissionFixtureInteractionState();
 	private MissionCargo missionCargo = new MissionCargo();
+	private MissionAlertState missionAlertState;
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -88,6 +96,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	public ExternalMissionLevel(MissionProfile profile) {
 		this.profile = Objects.requireNonNull(profile, "profile");
+		missionAlertState = new MissionAlertState(missionAlertTuning());
 	}
 
 	@Override
@@ -224,6 +233,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		fixturePlan = null;
 		fixtureInteractionState = new MissionFixtureInteractionState();
 		missionCargo = new MissionCargo();
+		missionAlertState = new MissionAlertState(missionAlertTuning());
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -436,6 +446,27 @@ public class ExternalMissionLevel extends RegularLevel {
 		return missionCargo;
 	}
 
+	public MissionAlertTuning missionAlertTuning() {
+		return MissionAlertTuning.forProfile(profile);
+	}
+
+	public MissionAlertState missionAlertState() {
+		if (missionAlertState == null) {
+			missionAlertState = new MissionAlertState(missionAlertTuning());
+		} else {
+			missionAlertState.configure(missionAlertTuning());
+		}
+		return missionAlertState;
+	}
+
+	public List<Integer> recordMissionTurnSpent() {
+		return applyMissionAlert(MissionAlertEvent.TURN_SPENT);
+	}
+
+	public List<Integer> applyMissionAlert(MissionAlertEvent event) {
+		return missionAlertState().apply(event);
+	}
+
 	public MissionExtractionResult extractMissionCargo() {
 		MissionCargo cargo = missionCargo();
 		MissionResourceLedger resources = MissionCargoProcessor.process(cargo);
@@ -469,10 +500,14 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	public MissionFixtureSearchResult searchMissionFixture(int cell) {
 		reconstructMissionPlanningStateIfPossible();
-		return MissionFixtureInteractions.search(
+		MissionFixtureSearchResult result = MissionFixtureInteractions.search(
 				fixturePlan,
 				missionFixtureInteractionState(),
 				cell);
+		if (result.outcome() == MissionFixtureSearchOutcome.REVEALED) {
+			applyMissionAlert(MissionAlertEvent.SEARCH_TICK, MissionFixtureInteractions.SEARCH_TURNS);
+		}
+		return result;
 	}
 
 	public MissionSalvageEntry firstAvailableMissionFixtureEntry(int cell) {
@@ -499,7 +534,33 @@ public class ExternalMissionLevel extends RegularLevel {
 		if (entry == null) {
 			return missionCargo().contains(entryId) ? MissionCargoResult.DUPLICATE : null;
 		}
-		return missionCargo().add(entry);
+		MissionCargoResult result = missionCargo().add(entry);
+		if (result == MissionCargoResult.ADDED) {
+			applyMissionPickupAlert(missionFixturePlacementAt(cell), entry);
+		}
+		return result;
+	}
+
+	private void applyMissionAlert(MissionAlertEvent event, int times) {
+		for (int i = 0; i < times; i++) {
+			applyMissionAlert(event);
+		}
+	}
+
+	private void applyMissionPickupAlert(
+			MissionFixturePlacement placement,
+			MissionSalvageEntry entry) {
+		Objects.requireNonNull(entry, "entry");
+		if (placement == null) {
+			return;
+		}
+		if (placement.rewardProfile().highValue()) {
+			applyMissionAlert(MissionAlertEvent.HIGH_VALUE_PICKUP);
+		}
+		if (placement.tag() == MissionFixtureTag.OPTIONAL_OBJECTIVE
+				|| placement.tag() == MissionFixtureTag.SPECIAL_FIND) {
+			applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		}
 	}
 
 	private MissionSalvageEntry revealedMissionFixtureEntry(int cell, String entryId) {
@@ -553,6 +614,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		bundle.put(PROFILE, profile.id());
 		bundle.put(FIXTURE_INTERACTION_STATE, missionFixtureInteractionState());
 		bundle.put(MISSION_CARGO, missionCargo());
+		bundle.put(MISSION_ALERT_STATE, missionAlertState());
 	}
 
 	@Override
@@ -571,6 +633,14 @@ public class ExternalMissionLevel extends RegularLevel {
 		}
 		if (missionCargo == null) {
 			missionCargo = new MissionCargo();
+		}
+		if (bundle.contains(MISSION_ALERT_STATE)) {
+			missionAlertState = (MissionAlertState) bundle.get(MISSION_ALERT_STATE);
+		}
+		if (missionAlertState == null) {
+			missionAlertState = new MissionAlertState(missionAlertTuning());
+		} else {
+			missionAlertState.configure(missionAlertTuning());
 		}
 	}
 
