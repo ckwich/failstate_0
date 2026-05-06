@@ -32,6 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertBand;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
@@ -279,6 +281,27 @@ public class ExternalMissionLevelTest {
 						* MissionFixtureInteractions.SEARCH_TURNS,
 				level.missionAlertState().alertValue());
 		assertTrue(level.missionAlertState().crossedThresholds().isEmpty());
+	}
+
+	@Test
+	public void missionAlertReportReflectsLatestMissionPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		MissionAlertReport report = level.missionAlertReport();
+
+		assertEquals(150, report.alertValue());
+		assertEquals(MissionAlertBand.ELEVATED, report.band());
+		assertEquals(240, report.nextThreshold());
+		assertEquals(Collections.singletonList(120), report.crossedThresholds());
 	}
 
 	@Test

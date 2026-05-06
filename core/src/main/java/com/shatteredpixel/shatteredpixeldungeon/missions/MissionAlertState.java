@@ -79,6 +79,10 @@ public final class MissionAlertState implements Bundlable {
 		return lastCrossedThresholds;
 	}
 
+	public MissionAlertReport report() {
+		return new MissionAlertReport(alertValue, tuning.thresholds(), lastCrossedThresholds);
+	}
+
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		Objects.requireNonNull(bundle, "bundle");

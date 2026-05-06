@@ -111,6 +111,49 @@ public class MissionAlertStateTest {
 	}
 
 	@Test
+	public void reportShowsCurrentBandAndNextThreshold() {
+		MissionAlertState state = new MissionAlertState();
+
+		MissionAlertReport quiet = state.report();
+
+		assertEquals(0, quiet.alertValue());
+		assertEquals(MissionAlertBand.QUIET, quiet.band());
+		assertEquals(120, quiet.nextThreshold());
+		assertArrayEquals(new int[] {120, 240, 360, 480}, quiet.thresholds());
+		assertTrue(quiet.crossedThresholds().isEmpty());
+
+		applyTimes(state, MissionAlertEvent.TURN_SPENT, 120);
+		MissionAlertReport elevated = state.report();
+
+		assertEquals(120, elevated.alertValue());
+		assertEquals(MissionAlertBand.ELEVATED, elevated.band());
+		assertEquals(240, elevated.nextThreshold());
+		assertEquals(Collections.singletonList(120), elevated.crossedThresholds());
+
+		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 3);
+		MissionAlertReport active = state.report();
+
+		assertEquals(270, active.alertValue());
+		assertEquals(MissionAlertBand.ACTIVE, active.band());
+		assertEquals(360, active.nextThreshold());
+		assertEquals(Collections.singletonList(240), active.crossedThresholds());
+	}
+
+	@Test
+	public void reportUsesCriticalBandAfterFinalThreshold() {
+		MissionAlertState state = new MissionAlertState();
+
+		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 10);
+		MissionAlertReport report = state.report();
+
+		assertEquals(500, report.alertValue());
+		assertEquals(MissionAlertBand.CRITICAL, report.band());
+		assertEquals(-1, report.nextThreshold());
+		assertEquals(Collections.emptyList(), state.apply(MissionAlertEvent.TURN_SPENT));
+		assertEquals(MissionAlertBand.CRITICAL, state.report().band());
+	}
+
+	@Test
 	public void alertStateStoresAndRestoresThroughBundle() {
 		MissionAlertState state = new MissionAlertState();
 		applyTimes(state, MissionAlertEvent.OBJECTIVE_PICKUP, 5);

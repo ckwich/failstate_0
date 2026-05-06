@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertState;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertTuning;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargo;
@@ -465,6 +466,10 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	public List<Integer> applyMissionAlert(MissionAlertEvent event) {
 		return missionAlertState().apply(event);
+	}
+
+	public MissionAlertReport missionAlertReport() {
+		return missionAlertState().report();
 	}
 
 	public MissionExtractionResult extractMissionCargo() {
