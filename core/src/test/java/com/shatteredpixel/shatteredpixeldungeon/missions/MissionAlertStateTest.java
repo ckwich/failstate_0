@@ -73,6 +73,19 @@ public class MissionAlertStateTest {
 	}
 
 	@Test
+	public void alertSwarmTuningUsesSimulatedScaleThresholds() {
+		MissionAlertTuning standard = MissionAlertTuning.forPressureModel(
+				MissionPressureModel.ALERT_SWARM,
+				MissionSize.STANDARD);
+		MissionAlertTuning large = MissionAlertTuning.forPressureModel(
+				MissionPressureModel.ALERT_SWARM,
+				MissionSize.LARGE);
+
+		assertArrayEquals(new int[] {800, 1600, 2400, 3000}, standard.thresholds());
+		assertArrayEquals(new int[] {1200, 2600, 3800, 5000}, large.thresholds());
+	}
+
+	@Test
 	public void thresholdsReportEachCrossingExactlyOnce() {
 		MissionAlertState state = new MissionAlertState();
 

@@ -91,9 +91,9 @@ public final class MissionAlertTuning {
 			case POC:
 				return new int[] {120, 240, 360, 480};
 			case STANDARD:
-				return new int[] {200, 400, 600, 800};
+				return new int[] {800, 1600, 2400, 3000};
 			case LARGE:
-				return new int[] {320, 640, 960, 1280};
+				return new int[] {1200, 2600, 3800, 5000};
 			case EXPEDITION:
 				return new int[] {480, 960, 1440, 1920};
 			default:
