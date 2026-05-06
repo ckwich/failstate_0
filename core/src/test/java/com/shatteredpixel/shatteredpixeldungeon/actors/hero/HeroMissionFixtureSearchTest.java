@@ -136,6 +136,17 @@ public class HeroMissionFixtureSearchTest {
 	}
 
 	@Test
+	public void fixtureSearchRevealReleasesMissionSwarmPressure() {
+		TrackingExternalMissionLevel level = new TrackingExternalMissionLevel();
+		FixtureScenario scenario = fixtureScenario(level);
+
+		scenario.hero.curAction = new HeroAction.SearchFixture(scenario.fixture.anchorCell());
+		completeFullFixtureSearch(scenario.hero);
+
+		assertEquals(1, level.releaseCalls());
+	}
+
+	@Test
 	public void tappingRevealedFixtureQueuesTakeFixtureLootAction() {
 		FixtureScenario scenario = fixtureScenario();
 		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
@@ -164,6 +175,21 @@ public class HeroMissionFixtureSearchTest {
 		assertEquals(1, scenario.level.missionCargo().entries().size());
 		assertEquals(cooldownBeforeTake + Actor.TICK, scenario.hero.cooldown(), 0.0001f);
 		assertEquals(0, salvageQuantity(scenario.hero));
+	}
+
+	@Test
+	public void takingRevealedFixtureEntryReleasesMissionSwarmPressure() {
+		TrackingExternalMissionLevel level = new TrackingExternalMissionLevel();
+		FixtureScenario scenario = fixtureScenario(level);
+		MissionSalvageEntry revealedEntry = revealFirstFixtureEntry(scenario);
+		int releaseCallsAfterSearch = level.releaseCalls();
+
+		scenario.hero.curAction = new HeroAction.TakeFixtureLoot(
+				scenario.fixture.anchorCell(),
+				revealedEntry.id());
+		scenario.hero.onOperateComplete();
+
+		assertEquals(releaseCallsAfterSearch + 1, level.releaseCalls());
 	}
 
 	@Test
@@ -219,12 +245,15 @@ public class HeroMissionFixtureSearchTest {
 	}
 
 	private static FixtureScenario fixtureScenario() {
+		return fixtureScenario(new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine()));
+	}
+
+	private static FixtureScenario fixtureScenario(ExternalMissionLevel level) {
 		Dungeon.seed = 1357913579L;
 		Dungeon.depth = 1;
 		Dungeon.branch = 2;
 
-		ExternalMissionLevel level = new ExternalMissionLevel(
-				MissionProfiles.industrialWreckageFreighterSpine());
 		level.create();
 		Dungeon.level = level;
 
@@ -330,6 +359,21 @@ public class HeroMissionFixtureSearchTest {
 			this.level = level;
 			this.hero = hero;
 			this.fixture = fixture;
+		}
+	}
+
+	private static class TrackingExternalMissionLevel extends ExternalMissionLevel {
+
+		private int releaseCalls;
+
+		@Override
+		public int releaseMissionSwarmPressure() {
+			releaseCalls++;
+			return 0;
+		}
+
+		private int releaseCalls() {
+			return releaseCalls;
 		}
 	}
 }

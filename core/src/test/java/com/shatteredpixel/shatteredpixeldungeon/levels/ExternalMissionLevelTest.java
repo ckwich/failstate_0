@@ -30,6 +30,8 @@ import static org.junit.Assert.fail;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertBand;
@@ -62,6 +64,7 @@ import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -75,6 +78,11 @@ public class ExternalMissionLevelTest {
 	public static void setUpGameVersion() {
 		Game.version = "test";
 		Game.versionCode = ShatteredPixelDungeon.v3_3_0;
+	}
+
+	@Before
+	public void resetActors() {
+		Actor.clear();
 	}
 
 	@Test
@@ -326,6 +334,114 @@ public class ExternalMissionLevelTest {
 	}
 
 	@Test
+	public void alertThresholdCrossingQueuesMissionSwarmPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		assertEquals(0, level.pendingMissionSwarmReinforcements());
+
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+
+		assertEquals(1, level.pendingMissionSwarmReinforcements());
+	}
+
+	@Test
+	public void multipleAlertThresholdCrossingsQueueCumulativeMissionSwarmPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+
+		assertEquals(3, level.pendingMissionSwarmReinforcements());
+	}
+
+	@Test
+	public void restoredIndustrialWreckageMissionPreservesPendingSwarmPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel generated = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		generated.create();
+		generated.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		generated.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		generated.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+
+		Bundle bundle = new Bundle();
+		generated.storeInBundle(bundle);
+
+		ExternalMissionLevel restored = new ExternalMissionLevel();
+		restored.restoreFromBundle(bundle);
+
+		assertEquals(1, restored.pendingMissionSwarmReinforcements());
+	}
+
+	@Test
+	public void releaseMissionSwarmPressureSpawnsAndDrainsQueuedReinforcement() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+		Actor.clear();
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		Dungeon.level = level;
+		Hero hero = new Hero();
+		hero.pos = level.entrance();
+		Dungeon.hero = hero;
+		Actor.add(hero);
+		queueSingleSwarmReinforcement(level);
+		int mobCountBefore = level.mobs.size();
+
+		assertEquals(1, level.releaseMissionSwarmPressure(1, 0));
+
+		assertEquals(0, level.pendingMissionSwarmReinforcements());
+		assertEquals(mobCountBefore + 1, level.mobs.size());
+	}
+
+	@Test
+	public void failedMissionSwarmReleasePreservesQueuedReinforcement() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+		Actor.clear();
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		Dungeon.level = level;
+		Hero hero = new Hero();
+		hero.pos = level.entrance();
+		Dungeon.hero = hero;
+		Actor.add(hero);
+		queueSingleSwarmReinforcement(level);
+		int mobCountBefore = level.mobs.size();
+
+		assertEquals(0, level.releaseMissionSwarmPressure(1, 9999));
+
+		assertEquals(1, level.pendingMissionSwarmReinforcements());
+		assertEquals(mobCountBefore, level.mobs.size());
+	}
+
+	@Test
 	public void takingObjectiveHighValueFixtureEntryAddsPickupAlertPressure() {
 		Dungeon.seed = 2468024680L;
 		Dungeon.depth = 1;
@@ -496,6 +612,13 @@ public class ExternalMissionLevelTest {
 		MissionSalvageEntry entry = search.newlyRevealedEntries().get(0);
 		assertEquals(MissionCargoResult.ADDED, level.takeMissionFixtureEntry(placement.anchorCell(), entry.id()));
 		return entry;
+	}
+
+	private static void queueSingleSwarmReinforcement(ExternalMissionLevel level) {
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
+		assertEquals(1, level.pendingMissionSwarmReinforcements());
 	}
 
 	private static MissionFixturePlacement objectiveHighValuePlacement(ExternalMissionLevel level) {

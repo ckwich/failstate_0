@@ -2608,6 +2608,7 @@ public class Hero extends Char {
 		logMissionFixtureSearch(result);
 		if (result.outcome() == MissionFixtureSearchOutcome.REVEALED) {
 			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
+			level.releaseMissionSwarmPressure();
 		}
 
 		if (result.timeCost() > 0f) {
@@ -2631,6 +2632,7 @@ public class Hero extends Char {
 
 		if (result == MissionCargoResult.ADDED) {
 			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
+			level.releaseMissionSwarmPressure();
 			Invisibility.dispel();
 			spend(Actor.TICK);
 		} else {

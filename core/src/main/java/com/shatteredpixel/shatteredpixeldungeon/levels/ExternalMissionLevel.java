@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.GridBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -60,6 +61,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmPressure;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
@@ -76,6 +78,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private static final String FIXTURE_INTERACTION_STATE = "fixture_interaction_state";
 	private static final String MISSION_CARGO = "mission_cargo";
 	private static final String MISSION_ALERT_STATE = "mission_alert_state";
+	private static final String MISSION_SWARM_REINFORCEMENTS = "mission_swarm_reinforcements";
 	private static final int MAX_GENERATION_ATTEMPTS = 100;
 	private static final int MAX_GRID_COMPATIBLE_ROOM_SIZE = 2 * GridBuilder.ROOM_SIZE - 1;
 
@@ -86,6 +89,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	private MissionFixtureInteractionState fixtureInteractionState = new MissionFixtureInteractionState();
 	private MissionCargo missionCargo = new MissionCargo();
 	private MissionAlertState missionAlertState;
+	private int pendingMissionSwarmReinforcements;
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -235,6 +239,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		fixtureInteractionState = new MissionFixtureInteractionState();
 		missionCargo = new MissionCargo();
 		missionAlertState = new MissionAlertState(missionAlertTuning());
+		pendingMissionSwarmReinforcements = 0;
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -465,11 +470,45 @@ public class ExternalMissionLevel extends RegularLevel {
 	}
 
 	public List<Integer> applyMissionAlert(MissionAlertEvent event) {
-		return missionAlertState().apply(event);
+		List<Integer> crossings = missionAlertState().apply(event);
+		queueMissionSwarmPressure();
+		return crossings;
 	}
 
 	public MissionAlertReport missionAlertReport() {
 		return missionAlertState().report();
+	}
+
+	public int pendingMissionSwarmReinforcements() {
+		return pendingMissionSwarmReinforcements;
+	}
+
+	public int releaseMissionSwarmPressure() {
+		return releaseMissionSwarmPressure(
+				MissionSwarmPressure.DEFAULT_RELEASE_LIMIT,
+				MissionSwarmPressure.DEFAULT_RELEASE_DISTANCE);
+	}
+
+	public int releaseMissionSwarmPressure(int maxReinforcements, int distanceLimit) {
+		if (maxReinforcements < 0) {
+			throw new IllegalArgumentException("maxReinforcements must not be negative");
+		}
+		if (distanceLimit < 0) {
+			throw new IllegalArgumentException("distanceLimit must not be negative");
+		}
+		if (pendingMissionSwarmReinforcements == 0 || maxReinforcements == 0 || Dungeon.hero == null) {
+			return 0;
+		}
+
+		int released = 0;
+		while (released < maxReinforcements && pendingMissionSwarmReinforcements > 0) {
+			if (!spawnMob(distanceLimit)) {
+				break;
+			}
+			pendingMissionSwarmReinforcements--;
+			released++;
+		}
+		return released;
 	}
 
 	public MissionExtractionResult extractMissionCargo() {
@@ -548,6 +587,16 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	private void applyMissionAlert(MissionAlertEvent event, int times) {
 		missionAlertState().apply(event, times);
+		queueMissionSwarmPressure();
+	}
+
+	private void applyMissionAlert(MissionAlertEvent... events) {
+		missionAlertState().apply(events);
+		queueMissionSwarmPressure();
+	}
+
+	private void queueMissionSwarmPressure() {
+		pendingMissionSwarmReinforcements += MissionSwarmPressure.reinforcementBudget(missionAlertReport());
 	}
 
 	private void applyMissionPickupAlert(
@@ -561,7 +610,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		boolean objective = placement.tag() == MissionFixtureTag.OPTIONAL_OBJECTIVE
 				|| placement.tag() == MissionFixtureTag.SPECIAL_FIND;
 		if (highValue && objective) {
-			missionAlertState().apply(
+			applyMissionAlert(
 					MissionAlertEvent.HIGH_VALUE_PICKUP,
 					MissionAlertEvent.OBJECTIVE_PICKUP);
 		} else if (highValue) {
@@ -623,6 +672,7 @@ public class ExternalMissionLevel extends RegularLevel {
 		bundle.put(FIXTURE_INTERACTION_STATE, missionFixtureInteractionState());
 		bundle.put(MISSION_CARGO, missionCargo());
 		bundle.put(MISSION_ALERT_STATE, missionAlertState());
+		bundle.put(MISSION_SWARM_REINFORCEMENTS, pendingMissionSwarmReinforcements);
 	}
 
 	@Override
@@ -649,6 +699,9 @@ public class ExternalMissionLevel extends RegularLevel {
 			missionAlertState = new MissionAlertState(missionAlertTuning());
 		} else {
 			missionAlertState.configure(missionAlertTuning());
+		}
+		if (bundle.contains(MISSION_SWARM_REINFORCEMENTS)) {
+			pendingMissionSwarmReinforcements = Math.max(0, bundle.getInt(MISSION_SWARM_REINFORCEMENTS));
 		}
 	}
 
