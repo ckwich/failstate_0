@@ -31,27 +31,36 @@ public final class StationProject {
 	private static final StationProject LIFE_SUPPORT = new StationProject(
 			StationProjectId.LIFE_SUPPORT,
 			cost(4, 2, 1),
-			"life_support");
+			"life_support",
+			0);
 	private static final StationProject ARMORY = new StationProject(
 			StationProjectId.ARMORY,
 			cost(3, 3, 0),
-			"armory");
+			"armory",
+			1);
 	private static final StationProject HANGAR = new StationProject(
 			StationProjectId.HANGAR,
 			cost(6, 4, 0),
-			"hangar");
+			"hangar",
+			2);
 
 	private final StationProjectId id;
 	private final MissionResourceLedger cost;
 	private final String unlockKey;
+	private final int buildRuns;
 
 	private StationProject(
 			StationProjectId id,
 			MissionResourceLedger cost,
-			String unlockKey) {
+			String unlockKey,
+			int buildRuns) {
+		if (buildRuns < 0) {
+			throw new IllegalArgumentException("buildRuns must be non-negative");
+		}
 		this.id = Objects.requireNonNull(id, "id");
 		this.cost = Objects.requireNonNull(cost, "cost").copy();
 		this.unlockKey = Objects.requireNonNull(unlockKey, "unlockKey");
+		this.buildRuns = buildRuns;
 	}
 
 	public static StationProject definition(StationProjectId id) {
@@ -77,6 +86,10 @@ public final class StationProject {
 
 	public String unlockKey() {
 		return unlockKey;
+	}
+
+	public int buildRuns() {
+		return buildRuns;
 	}
 
 	private static MissionResourceLedger cost(int scrapAlloy, int circuitry, int biomass) {

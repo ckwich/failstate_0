@@ -27,6 +27,8 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Objects;
 
@@ -34,9 +36,12 @@ public final class StationState implements Bundlable {
 
 	private static final String RESOURCES = "resources";
 	private static final String COMPLETED_PROJECTS = "completed_projects";
+	private static final String ACTIVE_PROJECTS = "active_projects";
+	private static final String ACTIVE_PROJECT_RUNS = "active_project_runs";
 
 	private MissionResourceLedger resources = new MissionResourceLedger();
 	private final EnumSet<StationProjectId> completedProjects = EnumSet.noneOf(StationProjectId.class);
+	private final EnumMap<StationProjectId, Integer> activeProjectRuns = new EnumMap<>(StationProjectId.class);
 
 	public void applyExtractionResult(MissionExtractionResult result) {
 		Objects.requireNonNull(result, "result");
@@ -58,6 +63,17 @@ public final class StationState implements Bundlable {
 		return completedProjects.contains(id);
 	}
 
+	public boolean isProjectInProgress(StationProjectId id) {
+		Objects.requireNonNull(id, "id");
+		return activeProjectRuns.containsKey(id);
+	}
+
+	public int projectRunsRemaining(StationProjectId id) {
+		Objects.requireNonNull(id, "id");
+		Integer runsRemaining = activeProjectRuns.get(id);
+		return runsRemaining == null ? 0 : runsRemaining;
+	}
+
 	public boolean isUnlocked(String unlockKey) {
 		Objects.requireNonNull(unlockKey, "unlockKey");
 		for (StationProjectId id : completedProjects) {
@@ -68,9 +84,31 @@ public final class StationState implements Bundlable {
 		return false;
 	}
 
+	public boolean canStartProject(StationProjectId id) {
+		Objects.requireNonNull(id, "id");
+		return !isProjectComplete(id)
+				&& !isProjectInProgress(id)
+				&& hasResourcesFor(StationProject.definition(id).cost());
+	}
+
+	public boolean startProject(StationProjectId id) {
+		Objects.requireNonNull(id, "id");
+		if (!canStartProject(id)) {
+			return false;
+		}
+		StationProject project = StationProject.definition(id);
+		spend(project.cost());
+		if (project.buildRuns() == 0) {
+			completedProjects.add(id);
+		} else {
+			activeProjectRuns.put(id, project.buildRuns());
+		}
+		return true;
+	}
+
 	public boolean canCompleteProject(StationProjectId id) {
 		Objects.requireNonNull(id, "id");
-		return !isProjectComplete(id) && hasResourcesFor(StationProject.definition(id).cost());
+		return StationProject.definition(id).buildRuns() == 0 && canStartProject(id);
 	}
 
 	public boolean completeProject(StationProjectId id) {
@@ -78,9 +116,20 @@ public final class StationState implements Bundlable {
 		if (!canCompleteProject(id)) {
 			return false;
 		}
-		spend(StationProject.definition(id).cost());
-		completedProjects.add(id);
-		return true;
+		return startProject(id);
+	}
+
+	public void advanceProjectsAfterRun() {
+		ArrayList<StationProjectId> activeIds = new ArrayList<>(activeProjectRuns.keySet());
+		for (StationProjectId id : activeIds) {
+			int runsRemaining = activeProjectRuns.get(id) - 1;
+			if (runsRemaining <= 0) {
+				activeProjectRuns.remove(id);
+				completedProjects.add(id);
+			} else {
+				activeProjectRuns.put(id, runsRemaining);
+			}
+		}
 	}
 
 	@Override
@@ -90,6 +139,7 @@ public final class StationState implements Bundlable {
 		resources.storeInBundle(resourcesBundle);
 		bundle.put(RESOURCES, resourcesBundle);
 		bundle.put(COMPLETED_PROJECTS, completedProjectNames());
+		storeActiveProjects(bundle);
 	}
 
 	@Override
@@ -106,6 +156,7 @@ public final class StationState implements Bundlable {
 				completedProjects.add(StationProjectId.valueOf(projectName));
 			}
 		}
+		restoreActiveProjects(bundle);
 	}
 
 	private boolean hasResourcesFor(MissionResourceLedger cost) {
@@ -136,5 +187,34 @@ public final class StationState implements Bundlable {
 			index++;
 		}
 		return projectNames;
+	}
+
+	private void storeActiveProjects(Bundle bundle) {
+		String[] projectNames = new String[activeProjectRuns.size()];
+		int[] runsRemaining = new int[activeProjectRuns.size()];
+		int index = 0;
+		for (StationProjectId id : activeProjectRuns.keySet()) {
+			projectNames[index] = id.name();
+			runsRemaining[index] = activeProjectRuns.get(id);
+			index++;
+		}
+		bundle.put(ACTIVE_PROJECTS, projectNames);
+		bundle.put(ACTIVE_PROJECT_RUNS, runsRemaining);
+	}
+
+	private void restoreActiveProjects(Bundle bundle) {
+		activeProjectRuns.clear();
+		String[] projectNames = bundle.getStringArray(ACTIVE_PROJECTS);
+		int[] runsRemaining = bundle.getIntArray(ACTIVE_PROJECT_RUNS);
+		if (projectNames == null || runsRemaining == null) {
+			return;
+		}
+		int length = Math.min(projectNames.length, runsRemaining.length);
+		for (int i = 0; i < length; i++) {
+			StationProjectId id = StationProjectId.valueOf(projectNames[i]);
+			if (!completedProjects.contains(id) && runsRemaining[i] > 0) {
+				activeProjectRuns.put(id, runsRemaining[i]);
+			}
+		}
 	}
 }
