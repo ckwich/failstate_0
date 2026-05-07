@@ -66,7 +66,14 @@ public final class MissionPrototypeLoop {
 
 	public StationState applyToNewStation(MissionExtractionResult result) {
 		StationState station = new StationState();
-		station.applyExtractionResult(result);
+		applyToStation(station, result);
 		return station;
+	}
+
+	public void applyToStation(StationState station, MissionExtractionResult result) {
+		Objects.requireNonNull(station, "station");
+		Objects.requireNonNull(result, "result");
+		station.applyExtractionResult(result);
+		station.advanceProjectsAfterRun();
 	}
 }

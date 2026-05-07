@@ -29,6 +29,7 @@ import static org.junit.Assert.assertTrue;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.station.StationProjectId;
 import com.shatteredpixel.shatteredpixeldungeon.station.StationState;
 import com.watabou.noosa.Game;
 
@@ -83,5 +84,53 @@ public class MissionPrototypeLoopTest {
 					extractionResult.resources().amount(type),
 					station.resourceAmount(type));
 		}
+	}
+
+	@Test
+	public void applyingMissionOutcomeToStationAddsResourcesAndAdvancesProjects() {
+		MissionPrototypeLoop loop = new MissionPrototypeLoop();
+		StationState station = stationWithArmoryInProgress();
+		MissionResourceLedger extractedResources = resources(2, 1, 0);
+
+		loop.applyToStation(
+				station,
+				new MissionExtractionResult(true, extractedResources, 3, 1));
+
+		assertEquals(2, station.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(1, station.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertTrue(station.isProjectComplete(StationProjectId.ARMORY));
+		assertFalse(station.isProjectInProgress(StationProjectId.ARMORY));
+	}
+
+	@Test
+	public void failedMissionOutcomeStillAdvancesActiveProjectsWithoutAddingResources() {
+		MissionPrototypeLoop loop = new MissionPrototypeLoop();
+		StationState station = stationWithArmoryInProgress();
+		MissionResourceLedger lostResources = resources(2, 1, 0);
+
+		loop.applyToStation(
+				station,
+				new MissionExtractionResult(false, lostResources, 3, 1));
+
+		assertEquals(0, station.resourceAmount(MissionResourceType.SCRAP_ALLOY));
+		assertEquals(0, station.resourceAmount(MissionResourceType.CIRCUITRY));
+		assertTrue(station.isProjectComplete(StationProjectId.ARMORY));
+	}
+
+	private static StationState stationWithArmoryInProgress() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(true, resources(7, 5, 1), 0, 0));
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+		assertTrue(station.startProject(StationProjectId.ARMORY));
+		assertTrue(station.isProjectInProgress(StationProjectId.ARMORY));
+		return station;
+	}
+
+	private static MissionResourceLedger resources(int scrapAlloy, int circuitry, int biomass) {
+		MissionResourceLedger resources = new MissionResourceLedger();
+		resources.add(MissionResourceType.SCRAP_ALLOY, scrapAlloy);
+		resources.add(MissionResourceType.CIRCUITRY, circuitry);
+		resources.add(MissionResourceType.BIOMASS, biomass);
+		return resources;
 	}
 }
