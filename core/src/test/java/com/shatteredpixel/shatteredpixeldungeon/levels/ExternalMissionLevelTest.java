@@ -32,11 +32,13 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertBand;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEnemyPools;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
@@ -71,7 +73,9 @@ import org.junit.Test;
 
 import java.lang.reflect.Field;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class ExternalMissionLevelTest {
 
@@ -166,6 +170,25 @@ public class ExternalMissionLevelTest {
 		assertEquals(fixturePlan.softBlockPlacementCount(), report.softBlockFixtureCount());
 		assertEquals(fixturePlan.reservedCells().size(), report.fixtureReservedCellCount());
 		assertEquals(fixturePlan.hasOverlappingFootprints() ? 1 : 0, report.fixtureOverlapCount());
+	}
+
+	@Test
+	public void createsIndustrialWreckageMissionWithInitialMissionEnemyPoolMobs() {
+		Dungeon.seed = 123456789L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		List<Class<? extends Mob>> missionPool = MissionEnemyPools.rotation(
+				MissionProfiles.industrialWreckageFreighterSpine().enemyTable(),
+				MissionProfiles.industrialWreckageFreighterSpine().dangerBand());
+		assertEquals(
+				MissionEnemyPools.initialSpawnCount(MissionProfiles.industrialWreckageFreighterSpine()),
+				level.mobs.size());
+		assertTrue(missionPool.containsAll(mobClasses(level)));
 	}
 
 	@Test
@@ -426,6 +449,9 @@ public class ExternalMissionLevelTest {
 
 		ExternalMissionLevel level = missionLevelWithHero();
 		queueSingleSwarmReinforcement(level);
+		List<Class<? extends Mob>> missionPool = MissionEnemyPools.rotation(
+				MissionProfiles.industrialWreckageFreighterSpine().enemyTable(),
+				MissionProfiles.industrialWreckageFreighterSpine().dangerBand());
 
 		MissionSwarmReleaseReport report = level.releaseMissionSwarmPressureReport(1, 0);
 
@@ -436,6 +462,7 @@ public class ExternalMissionLevelTest {
 		assertEquals(0, report.distanceLimit());
 		assertTrue(report.releasedAny());
 		assertFalse(report.blocked());
+		assertTrue(missionPool.containsAll(mobClasses(level)));
 	}
 
 	@Test
@@ -657,6 +684,14 @@ public class ExternalMissionLevelTest {
 		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
 		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
 		assertEquals(1, level.pendingMissionSwarmReinforcements());
+	}
+
+	private static List<Class<? extends Mob>> mobClasses(ExternalMissionLevel level) {
+		ArrayList<Class<? extends Mob>> classes = new ArrayList<>();
+		for (Mob mob : level.mobs) {
+			classes.add(mob.getClass());
+		}
+		return classes;
 	}
 
 	private static ExternalMissionLevel missionLevelWithHero() {

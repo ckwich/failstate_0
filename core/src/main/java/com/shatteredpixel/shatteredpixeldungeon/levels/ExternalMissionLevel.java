@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.GridBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -54,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixturePreview;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureTag;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEnemyPools;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionLayoutReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfile;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
@@ -68,6 +71,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -167,6 +171,41 @@ public class ExternalMissionLevel extends RegularLevel {
 
 	@Override
 	protected void createMobs() {
+		for (int i = 0; i < MissionEnemyPools.initialSpawnCount(profile); i++) {
+			if (!addInitialMissionMob()) {
+				return;
+			}
+		}
+	}
+
+	@Override
+	public Mob createMob() {
+		Mob mob = Reflection.newInstance(MissionEnemyPools.randomMobClass(profile));
+		ChampionEnemy.rollForChampion(mob);
+		return mob;
+	}
+
+	private boolean addInitialMissionMob() {
+		Mob mob = createMob();
+		for (int tries = 0; tries < 60; tries++) {
+			int cell = randomRespawnCell(mob);
+			if (isValidInitialMissionMobCell(cell)) {
+				mob.pos = cell;
+				mobs.add(mob);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean isValidInitialMissionMobCell(int cell) {
+		return cell >= 0
+				&& cell != entrance()
+				&& cell != objectiveCell
+				&& cell != exit()
+				&& passable[cell]
+				&& !solid[cell]
+				&& findMob(cell) == null;
 	}
 
 	@Override
