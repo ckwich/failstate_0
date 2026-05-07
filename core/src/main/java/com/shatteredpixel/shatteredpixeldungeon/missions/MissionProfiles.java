@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.missions;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,14 +47,61 @@ public final class MissionProfiles {
 					2,
 					industrialWreckageFreighterSpineFixtureWeights());
 
+	private static final MissionProfile EMERGENCY_POWER_RELAY_SIGNAL_ARRAY =
+			new MissionProfile(
+					"emergency_power_relay.signal_array",
+					MissionSiteTheme.EMERGENCY_POWER_RELAY,
+					MissionRouteShape.LOOP,
+					MissionSize.POC,
+					MissionRewardBias.CIRCUITRY,
+					MissionRewardBias.SCRAP_ALLOY,
+					MissionPressureModel.ALERT_SWARM,
+					MissionEnemyTable.SECURITY_DRONES,
+					2,
+					7,
+					1,
+					0.15f,
+					0.10f,
+					3,
+					emergencyPowerRelaySignalArrayFixtureWeights());
+
+	private static final MissionProfile QUARANTINE_MED_BAY_FRAGMENT =
+			new MissionProfile(
+					"quarantine_med_bay_fragment.bio_stores",
+					MissionSiteTheme.QUARANTINE_MED_BAY_FRAGMENT,
+					MissionRouteShape.BRANCHING,
+					MissionSize.POC,
+					MissionRewardBias.BIOMED_SUPPLIES,
+					MissionRewardBias.SCRAP_ALLOY,
+					MissionPressureModel.ALERT_SWARM,
+					MissionEnemyTable.BIOHAZARD_LIGHT,
+					2,
+					6,
+					1,
+					0.12f,
+					0.12f,
+					2,
+					quarantineMedBayFragmentFixtureWeights());
+
 	private static final List<MissionProfile> ALL = Collections.unmodifiableList(
-			Collections.singletonList(INDUSTRIAL_WRECKAGE_FREIGHTER_SPINE));
+			Arrays.asList(
+					INDUSTRIAL_WRECKAGE_FREIGHTER_SPINE,
+					EMERGENCY_POWER_RELAY_SIGNAL_ARRAY,
+					QUARANTINE_MED_BAY_FRAGMENT));
 
 	private MissionProfiles() {
 	}
 
 	public static MissionProfile industrialWreckageFreighterSpine() {
 		return INDUSTRIAL_WRECKAGE_FREIGHTER_SPINE;
+	}
+
+	public static MissionProfile emergencyPowerRelaySignalArray() {
+		return EMERGENCY_POWER_RELAY_SIGNAL_ARRAY;
+	}
+
+	public static MissionProfile quarantineMedBayFragment() {
+		return QUARANTINE_MED_BAY_FRAGMENT;
 	}
 
 	public static List<MissionProfile> all() {
@@ -79,6 +127,30 @@ public final class MissionProfiles {
 		weights.put(MissionFixtureTag.NOISE_SOURCE, 3);
 		weights.put(MissionFixtureTag.OPTIONAL_OBJECTIVE, 1);
 		weights.put(MissionFixtureTag.SPECIAL_FIND, 1);
+		return weights;
+	}
+
+	private static EnumMap<MissionFixtureTag, Integer> emergencyPowerRelaySignalArrayFixtureWeights() {
+		EnumMap<MissionFixtureTag, Integer> weights = new EnumMap<>(MissionFixtureTag.class);
+		weights.put(MissionFixtureTag.LIGHT_SALVAGE, 4);
+		weights.put(MissionFixtureTag.HEAVY_SALVAGE, 2);
+		weights.put(MissionFixtureTag.LOCKED_CONTAINER, 4);
+		weights.put(MissionFixtureTag.FIXED_CAPSULE, 1);
+		weights.put(MissionFixtureTag.NOISE_SOURCE, 4);
+		weights.put(MissionFixtureTag.OPTIONAL_OBJECTIVE, 2);
+		weights.put(MissionFixtureTag.SPECIAL_FIND, 2);
+		return weights;
+	}
+
+	private static EnumMap<MissionFixtureTag, Integer> quarantineMedBayFragmentFixtureWeights() {
+		EnumMap<MissionFixtureTag, Integer> weights = new EnumMap<>(MissionFixtureTag.class);
+		weights.put(MissionFixtureTag.LIGHT_SALVAGE, 3);
+		weights.put(MissionFixtureTag.HEAVY_SALVAGE, 2);
+		weights.put(MissionFixtureTag.LOCKED_CONTAINER, 2);
+		weights.put(MissionFixtureTag.FIXED_CAPSULE, 1);
+		weights.put(MissionFixtureTag.NOISE_SOURCE, 5);
+		weights.put(MissionFixtureTag.OPTIONAL_OBJECTIVE, 2);
+		weights.put(MissionFixtureTag.SPECIAL_FIND, 3);
 		return weights;
 	}
 }

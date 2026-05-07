@@ -224,8 +224,10 @@ public class MissionProfileTest {
 	public void allContainsAuthoredProfiles() {
 		List<MissionProfile> profiles = MissionProfiles.all();
 
-		assertEquals(1, profiles.size());
+		assertEquals(3, profiles.size());
 		assertEquals("industrial_wreckage.freighter_spine", profiles.get(0).id());
+		assertEquals("emergency_power_relay.signal_array", profiles.get(1).id());
+		assertEquals("quarantine_med_bay_fragment.bio_stores", profiles.get(2).id());
 		assertThrows(UnsupportedOperationException.class, () ->
 				profiles.add(MissionProfiles.industrialWreckageFreighterSpine()));
 	}
