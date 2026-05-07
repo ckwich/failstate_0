@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionProfiles;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageUse;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmReleaseReport;
 import com.watabou.noosa.Game;
 
 import java.util.Collections;
@@ -367,9 +368,9 @@ public class HeroMissionFixtureSearchTest {
 		private int releaseCalls;
 
 		@Override
-		public int releaseMissionSwarmPressure() {
+		public MissionSwarmReleaseReport releaseMissionSwarmPressureReport() {
 			releaseCalls++;
-			return 0;
+			return new MissionSwarmReleaseReport(0, 0, 0, 1, 8);
 		}
 
 		private int releaseCalls() {

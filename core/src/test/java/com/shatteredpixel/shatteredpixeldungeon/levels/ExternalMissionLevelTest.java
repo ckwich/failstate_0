@@ -58,6 +58,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSector;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorRole;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSize;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmReleaseReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
@@ -418,6 +419,26 @@ public class ExternalMissionLevelTest {
 	}
 
 	@Test
+	public void releaseMissionSwarmPressureReportExposesReleaseResult() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = missionLevelWithHero();
+		queueSingleSwarmReinforcement(level);
+
+		MissionSwarmReleaseReport report = level.releaseMissionSwarmPressureReport(1, 0);
+
+		assertEquals(1, report.pendingBefore());
+		assertEquals(1, report.releasedReinforcements());
+		assertEquals(0, report.pendingAfter());
+		assertEquals(1, report.maxReinforcements());
+		assertEquals(0, report.distanceLimit());
+		assertTrue(report.releasedAny());
+		assertFalse(report.blocked());
+	}
+
+	@Test
 	public void failedMissionSwarmReleasePreservesQueuedReinforcement() {
 		Dungeon.seed = 2468024680L;
 		Dungeon.depth = 1;
@@ -439,6 +460,23 @@ public class ExternalMissionLevelTest {
 
 		assertEquals(1, level.pendingMissionSwarmReinforcements());
 		assertEquals(mobCountBefore, level.mobs.size());
+	}
+
+	@Test
+	public void failedMissionSwarmReleaseReportShowsBlockedPressure() {
+		Dungeon.seed = 2468024680L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = missionLevelWithHero();
+		queueSingleSwarmReinforcement(level);
+
+		MissionSwarmReleaseReport report = level.releaseMissionSwarmPressureReport(1, 9999);
+
+		assertEquals(1, report.pendingBefore());
+		assertEquals(0, report.releasedReinforcements());
+		assertEquals(1, report.pendingAfter());
+		assertTrue(report.blocked());
 	}
 
 	@Test
@@ -619,6 +657,19 @@ public class ExternalMissionLevelTest {
 		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
 		level.applyMissionAlert(MissionAlertEvent.OBJECTIVE_PICKUP);
 		assertEquals(1, level.pendingMissionSwarmReinforcements());
+	}
+
+	private static ExternalMissionLevel missionLevelWithHero() {
+		Actor.clear();
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+		Dungeon.level = level;
+		Hero hero = new Hero();
+		hero.pos = level.entrance();
+		Dungeon.hero = hero;
+		Actor.add(hero);
+		return level;
 	}
 
 	private static MissionFixturePlacement objectiveHighValuePlacement(ExternalMissionLevel level) {

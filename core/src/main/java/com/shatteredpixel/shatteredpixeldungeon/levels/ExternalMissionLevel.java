@@ -62,6 +62,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmPressure;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmReleaseReport;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
@@ -484,20 +485,34 @@ public class ExternalMissionLevel extends RegularLevel {
 	}
 
 	public int releaseMissionSwarmPressure() {
-		return releaseMissionSwarmPressure(
+		return releaseMissionSwarmPressureReport().releasedReinforcements();
+	}
+
+	public MissionSwarmReleaseReport releaseMissionSwarmPressureReport() {
+		return releaseMissionSwarmPressureReport(
 				MissionSwarmPressure.DEFAULT_RELEASE_LIMIT,
 				MissionSwarmPressure.DEFAULT_RELEASE_DISTANCE);
 	}
 
 	public int releaseMissionSwarmPressure(int maxReinforcements, int distanceLimit) {
+		return releaseMissionSwarmPressureReport(maxReinforcements, distanceLimit).releasedReinforcements();
+	}
+
+	public MissionSwarmReleaseReport releaseMissionSwarmPressureReport(int maxReinforcements, int distanceLimit) {
 		if (maxReinforcements < 0) {
 			throw new IllegalArgumentException("maxReinforcements must not be negative");
 		}
 		if (distanceLimit < 0) {
 			throw new IllegalArgumentException("distanceLimit must not be negative");
 		}
+		int pendingBefore = pendingMissionSwarmReinforcements;
 		if (pendingMissionSwarmReinforcements == 0 || maxReinforcements == 0 || Dungeon.hero == null) {
-			return 0;
+			return new MissionSwarmReleaseReport(
+					pendingBefore,
+					0,
+					pendingMissionSwarmReinforcements,
+					maxReinforcements,
+					distanceLimit);
 		}
 
 		int released = 0;
@@ -508,7 +523,12 @@ public class ExternalMissionLevel extends RegularLevel {
 			pendingMissionSwarmReinforcements--;
 			released++;
 		}
-		return released;
+		return new MissionSwarmReleaseReport(
+				pendingBefore,
+				released,
+				pendingMissionSwarmReinforcements,
+				maxReinforcements,
+				distanceLimit);
 	}
 
 	public MissionExtractionResult extractMissionCargo() {

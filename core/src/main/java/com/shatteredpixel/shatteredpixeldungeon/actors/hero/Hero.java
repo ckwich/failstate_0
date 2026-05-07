@@ -171,6 +171,7 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchFee
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureSearchResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmReleaseReport;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -2608,7 +2609,7 @@ public class Hero extends Char {
 		logMissionFixtureSearch(result);
 		if (result.outcome() == MissionFixtureSearchOutcome.REVEALED) {
 			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
-			level.releaseMissionSwarmPressure();
+			logMissionSwarmRelease(level.releaseMissionSwarmPressureReport());
 		}
 
 		if (result.timeCost() > 0f) {
@@ -2632,7 +2633,7 @@ public class Hero extends Char {
 
 		if (result == MissionCargoResult.ADDED) {
 			logMissionAlertFeedback(previousAlert, level.missionAlertReport());
-			level.releaseMissionSwarmPressure();
+			logMissionSwarmRelease(level.releaseMissionSwarmPressureReport());
 			Invisibility.dispel();
 			spend(Actor.TICK);
 		} else {
@@ -2696,6 +2697,18 @@ public class Hero extends Char {
 			GLog.n(message);
 		} else {
 			GLog.w(message);
+		}
+	}
+
+	private void logMissionSwarmRelease(MissionSwarmReleaseReport report) {
+		if (Gdx.app == null || report == null || !report.releasedAny()) {
+			return;
+		}
+
+		if (report.releasedReinforcements() == 1) {
+			GLog.w(Messages.get(this, "mission_swarm_reinforcement"));
+		} else {
+			GLog.w(Messages.get(this, "mission_swarm_reinforcements", report.releasedReinforcements()));
 		}
 	}
 
