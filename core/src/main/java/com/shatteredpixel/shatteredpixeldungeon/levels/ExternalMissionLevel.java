@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRo
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionBuilderFactory;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertEvent;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
@@ -45,6 +46,8 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoProcessor;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionCargoResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEncounterPlacement;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEncounterRole;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContents;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureInteractionState;
@@ -64,16 +67,21 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionRouteShape;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSalvageEntry;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorPlan;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSectorRole;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmPressure;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionSwarmReleaseReport;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -95,6 +103,8 @@ public class ExternalMissionLevel extends RegularLevel {
 	private MissionCargo missionCargo = new MissionCargo();
 	private MissionAlertState missionAlertState;
 	private int pendingMissionSwarmReinforcements;
+	private final ArrayList<MissionEncounterPlacement> missionEncounterPlacements = new ArrayList<>();
+	private int nextMissionEncounterId = 1;
 	private MissionLayoutReport layoutReport;
 	private int objectiveCell = -1;
 	private int successfulGenerationAttempts;
@@ -172,7 +182,7 @@ public class ExternalMissionLevel extends RegularLevel {
 	@Override
 	protected void createMobs() {
 		for (int i = 0; i < MissionEnemyPools.initialSpawnCount(profile); i++) {
-			if (!addInitialMissionMob()) {
+			if (!addInitialMissionMob(initialEncounterRole(i))) {
 				return;
 			}
 		}
@@ -185,27 +195,166 @@ public class ExternalMissionLevel extends RegularLevel {
 		return mob;
 	}
 
-	private boolean addInitialMissionMob() {
+	private boolean addInitialMissionMob(MissionEncounterRole role) {
 		Mob mob = createMob();
 		for (int tries = 0; tries < 60; tries++) {
-			int cell = randomRespawnCell(mob);
+			int cell = randomMissionEncounterCell(mob, role);
 			if (isValidInitialMissionMobCell(cell)) {
 				mob.pos = cell;
 				mobs.add(mob);
+				recordMissionEncounter(role, mob);
 				return true;
 			}
 		}
 		return false;
 	}
 
+	private MissionEncounterRole initialEncounterRole(int spawnIndex) {
+		if (spawnIndex == 0) {
+			return MissionEncounterRole.OBJECTIVE_GUARD;
+		}
+		if (spawnIndex == 1) {
+			return MissionEncounterRole.CRITICAL_PATH;
+		}
+		if (spawnIndex == 2) {
+			return sectorPlan != null && sectorPlan.hasSector(MissionSectorRole.LOOT_BRANCH)
+					? MissionEncounterRole.BRANCH_GUARD
+					: MissionEncounterRole.EXFIL_PRESSURE;
+		}
+
+		MissionEncounterRole[] rotation = new MissionEncounterRole[]{
+				MissionEncounterRole.FIXTURE_GUARD,
+				MissionEncounterRole.EXFIL_PRESSURE,
+				MissionEncounterRole.CRITICAL_PATH,
+				MissionEncounterRole.BRANCH_GUARD
+		};
+		return rotation[(spawnIndex - 3) % rotation.length];
+	}
+
+	private int randomMissionEncounterCell(Mob mob, MissionEncounterRole role) {
+		ArrayList<Integer> candidates = encounterCandidateCells(role);
+		for (int tries = 0; tries < 60 && !candidates.isEmpty(); tries++) {
+			int cell = candidates.get(Random.Int(candidates.size()));
+			if (isValidInitialMissionMobCell(cell)) {
+				return cell;
+			}
+		}
+		return randomRespawnCell(mob);
+	}
+
+	private ArrayList<Integer> encounterCandidateCells(MissionEncounterRole role) {
+		ArrayList<Integer> candidates = new ArrayList<>();
+		if (sectorPlan == null) {
+			return candidates;
+		}
+		switch (role) {
+			case OBJECTIVE_GUARD:
+				addRoomCells(candidates, sectorPlan.objectiveRoom());
+				break;
+			case EXFIL_PRESSURE:
+				addRoomCells(candidates, sectorPlan.exfilRoom());
+				break;
+			case BRANCH_GUARD:
+				addSectorCells(candidates, MissionSectorRole.LOOT_BRANCH);
+				if (candidates.isEmpty()) {
+					addCriticalPathCells(candidates);
+				}
+				break;
+			case FIXTURE_GUARD:
+				addFixtureGuardCells(candidates);
+				if (candidates.isEmpty()) {
+					addCriticalPathCells(candidates);
+				}
+				break;
+			case CRITICAL_PATH:
+				addCriticalPathCells(candidates);
+				break;
+			case ALERT_RELEASE:
+				break;
+			default:
+				throw new IllegalArgumentException("Unhandled encounter role: " + role);
+		}
+		return candidates;
+	}
+
+	private void addCriticalPathCells(ArrayList<Integer> candidates) {
+		for (Room room : sectorPlan.criticalPathRooms()) {
+			addRoomCells(candidates, room);
+		}
+	}
+
+	private void addSectorCells(ArrayList<Integer> candidates, MissionSectorRole role) {
+		if (!sectorPlan.hasSector(role)) {
+			return;
+		}
+		for (Room room : sectorPlan.requiredSector(role).rooms()) {
+			addRoomCells(candidates, room);
+		}
+	}
+
+	private void addFixtureGuardCells(ArrayList<Integer> candidates) {
+		if (fixturePlan == null) {
+			return;
+		}
+		int[] offsets = new int[]{-1, 1, -width(), width()};
+		for (MissionFixturePlacement placement : fixturePlan.placements()) {
+			candidates.add(placement.anchorCell());
+			for (int footprintCell : placement.footprintCells()) {
+				candidates.add(footprintCell);
+				for (int offset : offsets) {
+					candidates.add(footprintCell + offset);
+				}
+			}
+		}
+	}
+
+	private void addRoomCells(ArrayList<Integer> candidates, Room room) {
+		for (Point point : room.getPoints()) {
+			candidates.add(point.x + point.y * width());
+		}
+	}
+
 	private boolean isValidInitialMissionMobCell(int cell) {
 		return cell >= 0
+				&& cell < length()
 				&& cell != entrance()
 				&& cell != objectiveCell
 				&& cell != exit()
 				&& passable[cell]
 				&& !solid[cell]
 				&& findMob(cell) == null;
+	}
+
+	private boolean spawnMissionEncounter(MissionEncounterRole role, int distanceLimit) {
+		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.or(passable, avoid, null));
+
+		Mob mob = createMob();
+		if (mob.state != mob.PASSIVE) {
+			mob.state = mob.WANDERING;
+		}
+		int tries = 30;
+		do {
+			mob.pos = randomRespawnCell(mob);
+			tries--;
+		} while ((mob.pos == -1 || PathFinder.distance[mob.pos] < distanceLimit) && tries > 0);
+
+		if (Dungeon.hero.isAlive() && mob.pos != -1 && PathFinder.distance[mob.pos] >= distanceLimit) {
+			GameScene.add(mob);
+			recordMissionEncounter(role, mob);
+			if (!mob.buffs(ChampionEnemy.class).isEmpty()) {
+				GLog.w(Messages.get(ChampionEnemy.class, "warn"));
+			}
+			return true;
+		}
+		return false;
+	}
+
+	private void recordMissionEncounter(MissionEncounterRole role, Mob mob) {
+		missionEncounterPlacements.add(new MissionEncounterPlacement(
+				nextMissionEncounterId++,
+				role,
+				mob.pos,
+				mob.getClass()));
 	}
 
 	@Override
@@ -280,6 +429,8 @@ public class ExternalMissionLevel extends RegularLevel {
 		missionCargo = new MissionCargo();
 		missionAlertState = new MissionAlertState(missionAlertTuning());
 		pendingMissionSwarmReinforcements = 0;
+		missionEncounterPlacements.clear();
+		nextMissionEncounterId = 1;
 		layoutReport = null;
 		objectiveCell = -1;
 		successfulGenerationAttempts = 0;
@@ -523,6 +674,10 @@ public class ExternalMissionLevel extends RegularLevel {
 		return pendingMissionSwarmReinforcements;
 	}
 
+	public List<MissionEncounterPlacement> missionEncounterPlacements() {
+		return Collections.unmodifiableList(missionEncounterPlacements);
+	}
+
 	public int releaseMissionSwarmPressure() {
 		return releaseMissionSwarmPressureReport().releasedReinforcements();
 	}
@@ -556,7 +711,7 @@ public class ExternalMissionLevel extends RegularLevel {
 
 		int released = 0;
 		while (released < maxReinforcements && pendingMissionSwarmReinforcements > 0) {
-			if (!spawnMob(distanceLimit)) {
+			if (!spawnMissionEncounter(MissionEncounterRole.ALERT_RELEASE, distanceLimit)) {
 				break;
 			}
 			pendingMissionSwarmReinforcements--;
@@ -567,7 +722,8 @@ public class ExternalMissionLevel extends RegularLevel {
 				released,
 				pendingMissionSwarmReinforcements,
 				maxReinforcements,
-				distanceLimit);
+				distanceLimit,
+				MissionEncounterRole.ALERT_RELEASE);
 	}
 
 	public MissionExtractionResult extractMissionCargo() {

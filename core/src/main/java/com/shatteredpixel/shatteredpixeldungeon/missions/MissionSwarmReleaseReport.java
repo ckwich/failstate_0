@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.missions;
 
+import java.util.Objects;
+
 public final class MissionSwarmReleaseReport {
 
 	private final int pendingBefore;
@@ -28,6 +30,7 @@ public final class MissionSwarmReleaseReport {
 	private final int pendingAfter;
 	private final int maxReinforcements;
 	private final int distanceLimit;
+	private final MissionEncounterRole spawnRole;
 
 	public MissionSwarmReleaseReport(
 			int pendingBefore,
@@ -35,6 +38,22 @@ public final class MissionSwarmReleaseReport {
 			int pendingAfter,
 			int maxReinforcements,
 			int distanceLimit) {
+		this(
+				pendingBefore,
+				releasedReinforcements,
+				pendingAfter,
+				maxReinforcements,
+				distanceLimit,
+				MissionEncounterRole.ALERT_RELEASE);
+	}
+
+	public MissionSwarmReleaseReport(
+			int pendingBefore,
+			int releasedReinforcements,
+			int pendingAfter,
+			int maxReinforcements,
+			int distanceLimit,
+			MissionEncounterRole spawnRole) {
 		if (pendingBefore < 0) {
 			throw new IllegalArgumentException("pendingBefore must not be negative");
 		}
@@ -55,6 +74,7 @@ public final class MissionSwarmReleaseReport {
 		this.pendingAfter = pendingAfter;
 		this.maxReinforcements = maxReinforcements;
 		this.distanceLimit = distanceLimit;
+		this.spawnRole = Objects.requireNonNull(spawnRole, "spawnRole");
 	}
 
 	public int pendingBefore() {
@@ -75,6 +95,10 @@ public final class MissionSwarmReleaseReport {
 
 	public int distanceLimit() {
 		return distanceLimit;
+	}
+
+	public MissionEncounterRole spawnRole() {
+		return spawnRole;
 	}
 
 	public boolean releasedAny() {

@@ -43,6 +43,7 @@ public class MissionSwarmReleaseReportTest {
 		assertEquals(2, report.pendingAfter());
 		assertEquals(1, report.maxReinforcements());
 		assertEquals(8, report.distanceLimit());
+		assertEquals(MissionEncounterRole.ALERT_RELEASE, report.spawnRole());
 		assertTrue(report.releasedAny());
 		assertFalse(report.blocked());
 	}

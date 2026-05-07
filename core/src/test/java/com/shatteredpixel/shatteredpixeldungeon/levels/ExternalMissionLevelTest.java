@@ -39,6 +39,8 @@ import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertBand;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionAlertReport;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEnemyPools;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEncounterPlacement;
+import com.shatteredpixel.shatteredpixeldungeon.missions.MissionEncounterRole;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureArchetype;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionFixtureContentResolver;
@@ -189,6 +191,28 @@ public class ExternalMissionLevelTest {
 				MissionEnemyPools.initialSpawnCount(MissionProfiles.industrialWreckageFreighterSpine()),
 				level.mobs.size());
 		assertTrue(missionPool.containsAll(mobClasses(level)));
+	}
+
+	@Test
+	public void createsIndustrialWreckageMissionWithInitialEncounterRoleMetadata() {
+		Dungeon.seed = 123456789L;
+		Dungeon.depth = 1;
+		Dungeon.branch = 2;
+
+		ExternalMissionLevel level = new ExternalMissionLevel(
+				MissionProfiles.industrialWreckageFreighterSpine());
+		level.create();
+
+		List<MissionEncounterPlacement> encounters = level.missionEncounterPlacements();
+		assertEquals(level.mobs.size(), encounters.size());
+		assertEquals(1, encounterRoleCount(encounters, MissionEncounterRole.OBJECTIVE_GUARD));
+		assertEquals(1, encounterRoleCount(encounters, MissionEncounterRole.CRITICAL_PATH));
+		assertFalse(encountersContainRole(encounters, MissionEncounterRole.ALERT_RELEASE));
+		for (MissionEncounterPlacement encounter : encounters) {
+			assertTrue(encounter.cell() >= 0);
+			assertTrue(encounter.cell() < level.length());
+			assertTrue(level.passable[encounter.cell()]);
+		}
 	}
 
 	@Test
@@ -449,6 +473,7 @@ public class ExternalMissionLevelTest {
 
 		ExternalMissionLevel level = missionLevelWithHero();
 		queueSingleSwarmReinforcement(level);
+		int encounterCountBefore = level.missionEncounterPlacements().size();
 		List<Class<? extends Mob>> missionPool = MissionEnemyPools.rotation(
 				MissionProfiles.industrialWreckageFreighterSpine().enemyTable(),
 				MissionProfiles.industrialWreckageFreighterSpine().dangerBand());
@@ -463,6 +488,11 @@ public class ExternalMissionLevelTest {
 		assertTrue(report.releasedAny());
 		assertFalse(report.blocked());
 		assertTrue(missionPool.containsAll(mobClasses(level)));
+		assertEquals(MissionEncounterRole.ALERT_RELEASE, report.spawnRole());
+		assertEquals(encounterCountBefore + 1, level.missionEncounterPlacements().size());
+		assertEquals(
+				MissionEncounterRole.ALERT_RELEASE,
+				level.missionEncounterPlacements().get(encounterCountBefore).role());
 	}
 
 	@Test
@@ -692,6 +722,24 @@ public class ExternalMissionLevelTest {
 			classes.add(mob.getClass());
 		}
 		return classes;
+	}
+
+	private static int encounterRoleCount(
+			List<MissionEncounterPlacement> encounters,
+			MissionEncounterRole role) {
+		int count = 0;
+		for (MissionEncounterPlacement encounter : encounters) {
+			if (encounter.role() == role) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private static boolean encountersContainRole(
+			List<MissionEncounterPlacement> encounters,
+			MissionEncounterRole role) {
+		return encounterRoleCount(encounters, role) > 0;
 	}
 
 	private static ExternalMissionLevel missionLevelWithHero() {
