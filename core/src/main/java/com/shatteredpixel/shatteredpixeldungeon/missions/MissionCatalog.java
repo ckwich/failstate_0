@@ -60,6 +60,12 @@ public final class MissionCatalog {
 				|| rewardSupportsResource(profile.secondaryRewardBias(), resourceType);
 	}
 
+	public static boolean primarySupportsResource(MissionProfile profile, MissionResourceType resourceType) {
+		Objects.requireNonNull(profile, "profile");
+		Objects.requireNonNull(resourceType, "resourceType");
+		return rewardSupportsResource(profile.primaryRewardBias(), resourceType);
+	}
+
 	private static boolean rewardSupportsResource(
 			MissionRewardBias rewardBias,
 			MissionResourceType resourceType) {
