@@ -88,7 +88,18 @@ public final class StationState implements Bundlable {
 		Objects.requireNonNull(id, "id");
 		return !isProjectComplete(id)
 				&& !isProjectInProgress(id)
+				&& prerequisitesMet(id)
 				&& hasResourcesFor(StationProject.definition(id).cost());
+	}
+
+	public boolean prerequisitesMet(StationProjectId id) {
+		Objects.requireNonNull(id, "id");
+		for (StationProjectId prerequisite : StationProject.definition(id).prerequisites()) {
+			if (!isProjectComplete(prerequisite)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public boolean startProject(StationProjectId id) {

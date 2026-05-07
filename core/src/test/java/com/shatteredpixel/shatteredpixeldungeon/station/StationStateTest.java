@@ -78,14 +78,16 @@ public class StationStateTest {
 				3,
 				3,
 				0,
-				1);
+				1,
+				StationProjectId.LIFE_SUPPORT);
 		assertProject(
 				StationProject.definition(StationProjectId.HANGAR),
 				"hangar",
 				6,
 				4,
 				0,
-				2);
+				2,
+				StationProjectId.ARMORY);
 	}
 
 	@Test
@@ -111,9 +113,10 @@ public class StationStateTest {
 		StationState station = new StationState();
 		station.applyExtractionResult(new MissionExtractionResult(
 				true,
-				resources(6, 4, 0),
+				resources(13, 9, 1),
 				10,
 				3));
+		completeHangarPrerequisites(station);
 
 		assertTrue(station.startProject(StationProjectId.HANGAR));
 
@@ -142,9 +145,10 @@ public class StationStateTest {
 		StationState station = new StationState();
 		station.applyExtractionResult(new MissionExtractionResult(
 				true,
-				resources(6, 4, 0),
+				resources(13, 9, 1),
 				10,
 				3));
+		completeHangarPrerequisites(station);
 		assertTrue(station.startProject(StationProjectId.HANGAR));
 		station.advanceProjectsAfterRun();
 
@@ -162,6 +166,48 @@ public class StationStateTest {
 
 		assertTrue(restored.isProjectComplete(StationProjectId.HANGAR));
 		assertTrue(restored.isUnlocked("hangar"));
+	}
+
+	@Test
+	public void projectPrerequisitesGateStartUntilPreviousProjectComplete() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(10, 10, 2),
+				22,
+				5));
+
+		assertFalse(station.prerequisitesMet(StationProjectId.ARMORY));
+		assertFalse(station.canStartProject(StationProjectId.ARMORY));
+		assertFalse(station.startProject(StationProjectId.ARMORY));
+
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+
+		assertTrue(station.prerequisitesMet(StationProjectId.ARMORY));
+		assertTrue(station.startProject(StationProjectId.ARMORY));
+		assertTrue(station.isProjectInProgress(StationProjectId.ARMORY));
+	}
+
+	@Test
+	public void hangarRequiresArmoryCompletionNotJustConstructionStart() {
+		StationState station = new StationState();
+		station.applyExtractionResult(new MissionExtractionResult(
+				true,
+				resources(20, 20, 2),
+				42,
+				8));
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+		assertTrue(station.startProject(StationProjectId.ARMORY));
+
+		assertFalse(station.prerequisitesMet(StationProjectId.HANGAR));
+		assertFalse(station.startProject(StationProjectId.HANGAR));
+
+		station.advanceProjectsAfterRun();
+
+		assertTrue(station.isProjectComplete(StationProjectId.ARMORY));
+		assertTrue(station.prerequisitesMet(StationProjectId.HANGAR));
+		assertTrue(station.startProject(StationProjectId.HANGAR));
+		assertTrue(station.isProjectInProgress(StationProjectId.HANGAR));
 	}
 
 	@Test
@@ -214,17 +260,29 @@ public class StationStateTest {
 		return resources;
 	}
 
+	private static void completeHangarPrerequisites(StationState station) {
+		assertTrue(station.completeProject(StationProjectId.LIFE_SUPPORT));
+		assertTrue(station.startProject(StationProjectId.ARMORY));
+		station.advanceProjectsAfterRun();
+		assertTrue(station.isProjectComplete(StationProjectId.ARMORY));
+	}
+
 	private static void assertProject(
 			StationProject project,
 			String unlockKey,
 			int scrapAlloy,
 			int circuitry,
 			int biomass,
-			int buildRuns) {
+			int buildRuns,
+			StationProjectId... prerequisiteIds) {
 		assertEquals(unlockKey, project.unlockKey());
 		assertEquals(scrapAlloy, project.cost().amount(MissionResourceType.SCRAP_ALLOY));
 		assertEquals(circuitry, project.cost().amount(MissionResourceType.CIRCUITRY));
 		assertEquals(biomass, project.cost().amount(MissionResourceType.BIOMASS));
 		assertEquals(buildRuns, project.buildRuns());
+		assertEquals(prerequisiteIds.length, project.prerequisites().size());
+		for (int i = 0; i < prerequisiteIds.length; i++) {
+			assertEquals(prerequisiteIds[i], project.prerequisites().get(i));
+		}
 	}
 }

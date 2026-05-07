@@ -24,6 +24,9 @@ package com.shatteredpixel.shatteredpixeldungeon.station;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 public final class StationProject {
@@ -37,23 +40,27 @@ public final class StationProject {
 			StationProjectId.ARMORY,
 			cost(3, 3, 0),
 			"armory",
-			1);
+			1,
+			StationProjectId.LIFE_SUPPORT);
 	private static final StationProject HANGAR = new StationProject(
 			StationProjectId.HANGAR,
 			cost(6, 4, 0),
 			"hangar",
-			2);
+			2,
+			StationProjectId.ARMORY);
 
 	private final StationProjectId id;
 	private final MissionResourceLedger cost;
 	private final String unlockKey;
 	private final int buildRuns;
+	private final List<StationProjectId> prerequisites;
 
 	private StationProject(
 			StationProjectId id,
 			MissionResourceLedger cost,
 			String unlockKey,
-			int buildRuns) {
+			int buildRuns,
+			StationProjectId... prerequisites) {
 		if (buildRuns < 0) {
 			throw new IllegalArgumentException("buildRuns must be non-negative");
 		}
@@ -61,6 +68,7 @@ public final class StationProject {
 		this.cost = Objects.requireNonNull(cost, "cost").copy();
 		this.unlockKey = Objects.requireNonNull(unlockKey, "unlockKey");
 		this.buildRuns = buildRuns;
+		this.prerequisites = copyPrerequisites(prerequisites);
 	}
 
 	public static StationProject definition(StationProjectId id) {
@@ -92,11 +100,25 @@ public final class StationProject {
 		return buildRuns;
 	}
 
+	public List<StationProjectId> prerequisites() {
+		return prerequisites;
+	}
+
 	private static MissionResourceLedger cost(int scrapAlloy, int circuitry, int biomass) {
 		MissionResourceLedger cost = new MissionResourceLedger();
 		cost.add(MissionResourceType.SCRAP_ALLOY, scrapAlloy);
 		cost.add(MissionResourceType.CIRCUITRY, circuitry);
 		cost.add(MissionResourceType.BIOMASS, biomass);
 		return cost;
+	}
+
+	private static List<StationProjectId> copyPrerequisites(StationProjectId[] prerequisites) {
+		ArrayList<StationProjectId> copy = new ArrayList<>();
+		if (prerequisites != null) {
+			for (StationProjectId prerequisite : prerequisites) {
+				copy.add(Objects.requireNonNull(prerequisite, "prerequisites must not contain null"));
+			}
+		}
+		return Collections.unmodifiableList(copy);
 	}
 }
