@@ -26,6 +26,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.gear.GearCatalog;
 import com.watabou.noosa.Game;
 
 import org.junit.BeforeClass;
@@ -45,6 +46,11 @@ public class MissionPrototypeHarnessTest {
 				.run(1123581321L, MissionResourceType.BIOMASS);
 
 		assertEquals("operator.marine", report.operatorId());
+		assertEquals(GearCatalog.MANUAL_PULSE_RIFLE, report.primaryWeaponGearId());
+		assertEquals(GearCatalog.SHOULDER_TURRET, report.supportGearId());
+		assertEquals(2, report.loadoutItemCount());
+		assertEquals(6, report.primaryWeaponRange());
+		assertEquals(3, report.supportGearCooldownTurns());
 		assertEquals(MissionResourceType.BIOMASS, report.targetResource());
 		assertEquals("quarantine_med_bay_fragment.bio_stores", report.profileId());
 		assertTrue(report.availableMissionCountBeforeRun() > 0);

@@ -26,6 +26,11 @@ import java.util.Objects;
 public final class MissionPrototypeHarnessReport {
 
 	private final String operatorId;
+	private final String primaryWeaponGearId;
+	private final String supportGearId;
+	private final int loadoutItemCount;
+	private final int primaryWeaponRange;
+	private final int supportGearCooldownTurns;
 	private final MissionResourceType targetResource;
 	private final String profileId;
 	private final int availableMissionCountBeforeRun;
@@ -40,6 +45,11 @@ public final class MissionPrototypeHarnessReport {
 
 	MissionPrototypeHarnessReport(
 			String operatorId,
+			String primaryWeaponGearId,
+			String supportGearId,
+			int loadoutItemCount,
+			int primaryWeaponRange,
+			int supportGearCooldownTurns,
 			MissionResourceType targetResource,
 			String profileId,
 			int availableMissionCountBeforeRun,
@@ -53,6 +63,15 @@ public final class MissionPrototypeHarnessReport {
 			MissionResourceLedger stationResources) {
 		if (availableMissionCountBeforeRun < 0) {
 			throw new IllegalArgumentException("availableMissionCountBeforeRun must be non-negative");
+		}
+		if (loadoutItemCount < 0) {
+			throw new IllegalArgumentException("loadoutItemCount must be non-negative");
+		}
+		if (primaryWeaponRange < 0) {
+			throw new IllegalArgumentException("primaryWeaponRange must be non-negative");
+		}
+		if (supportGearCooldownTurns < 0) {
+			throw new IllegalArgumentException("supportGearCooldownTurns must be non-negative");
 		}
 		if (availableMissionCountAfterRun < 0) {
 			throw new IllegalArgumentException("availableMissionCountAfterRun must be non-negative");
@@ -73,6 +92,11 @@ public final class MissionPrototypeHarnessReport {
 			throw new IllegalArgumentException("cargoValue must be non-negative");
 		}
 		this.operatorId = Objects.requireNonNull(operatorId, "operatorId");
+		this.primaryWeaponGearId = Objects.requireNonNull(primaryWeaponGearId, "primaryWeaponGearId");
+		this.supportGearId = Objects.requireNonNull(supportGearId, "supportGearId");
+		this.loadoutItemCount = loadoutItemCount;
+		this.primaryWeaponRange = primaryWeaponRange;
+		this.supportGearCooldownTurns = supportGearCooldownTurns;
 		this.targetResource = Objects.requireNonNull(targetResource, "targetResource");
 		this.profileId = Objects.requireNonNull(profileId, "profileId");
 		this.availableMissionCountBeforeRun = availableMissionCountBeforeRun;
@@ -88,6 +112,26 @@ public final class MissionPrototypeHarnessReport {
 
 	public String operatorId() {
 		return operatorId;
+	}
+
+	public String primaryWeaponGearId() {
+		return primaryWeaponGearId;
+	}
+
+	public String supportGearId() {
+		return supportGearId;
+	}
+
+	public int loadoutItemCount() {
+		return loadoutItemCount;
+	}
+
+	public int primaryWeaponRange() {
+		return primaryWeaponRange;
+	}
+
+	public int supportGearCooldownTurns() {
+		return supportGearCooldownTurns;
 	}
 
 	public MissionResourceType targetResource() {

@@ -23,8 +23,11 @@ package com.shatteredpixel.shatteredpixeldungeon.missions;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ExternalMissionLevel;
+import com.shatteredpixel.shatteredpixeldungeon.operators.OperatorLoadoutResolver;
 import com.shatteredpixel.shatteredpixeldungeon.operators.OperatorProfile;
 import com.shatteredpixel.shatteredpixeldungeon.operators.OperatorProfiles;
+import com.shatteredpixel.shatteredpixeldungeon.operators.ResolvedOperatorLoadout;
+import com.shatteredpixel.shatteredpixeldungeon.operators.RunLoadout;
 import com.shatteredpixel.shatteredpixeldungeon.station.StationProjectId;
 import com.shatteredpixel.shatteredpixeldungeon.station.StationState;
 
@@ -36,6 +39,8 @@ public final class MissionPrototypeHarness {
 	public MissionPrototypeHarnessReport run(long seed, MissionResourceType targetResource) {
 		Objects.requireNonNull(targetResource, "targetResource");
 		OperatorProfile operator = OperatorProfiles.starter();
+		ResolvedOperatorLoadout resolvedLoadout = OperatorLoadoutResolver.resolve(operator.tutorialLoadoutCache());
+		RunLoadout runLoadout = RunLoadout.from(resolvedLoadout);
 		StationState station = hangarReadyStation();
 		MissionPlayableReport beforeRun = MissionPlayableReport.from(station, operator);
 		MissionProfile profile = selectProfile(targetResource);
@@ -55,6 +60,11 @@ public final class MissionPrototypeHarness {
 
 		return new MissionPrototypeHarnessReport(
 				operator.id(),
+				resolvedLoadout.primaryWeapon().id(),
+				resolvedLoadout.supportGear().id(),
+				runLoadout.allItems().size(),
+				resolvedLoadout.primaryWeapon().range(),
+				resolvedLoadout.supportGear().cooldownTurns(),
 				targetResource,
 				profile.id(),
 				beforeRun.availableMissionCount(),
