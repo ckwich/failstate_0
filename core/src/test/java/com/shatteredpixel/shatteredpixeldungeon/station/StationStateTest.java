@@ -23,12 +23,16 @@ package com.shatteredpixel.shatteredpixeldungeon.station;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.shatteredpixel.shatteredpixeldungeon.gear.GearCatalog;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
 import com.watabou.utils.Bundle;
+
+import java.util.List;
 
 import org.junit.Test;
 
@@ -46,6 +50,19 @@ public class StationStateTest {
 			assertFalse(station.isProjectComplete(id));
 			assertFalse(station.isUnlocked(project.unlockKey()));
 		}
+		assertTrue(station.isGearUnlocked(GearCatalog.MANUAL_PULSE_RIFLE));
+		assertTrue(station.isGearUnlocked(GearCatalog.SHOULDER_TURRET));
+		assertEquals(2, station.unlockedGearIds().size());
+	}
+
+	@Test
+	public void stationGearUnlocksAreValidatedAndImmutable() {
+		StationState station = new StationState();
+		List<String> unlockedGearIds = station.unlockedGearIds();
+
+		assertFalse(station.unlockGear(GearCatalog.MANUAL_PULSE_RIFLE));
+		assertThrows(IllegalArgumentException.class, () -> station.unlockGear("gear.missing"));
+		assertThrows(UnsupportedOperationException.class, () -> unlockedGearIds.clear());
 	}
 
 	@Test
@@ -250,6 +267,9 @@ public class StationStateTest {
 		assertEquals(6, restored.resourceAmount(MissionResourceType.SCRAP_ALLOY));
 		assertEquals(8, restored.resourceAmount(MissionResourceType.CIRCUITRY));
 		assertEquals(1, restored.resourceAmount(MissionResourceType.BIOMASS));
+		assertTrue(restored.isGearUnlocked(GearCatalog.MANUAL_PULSE_RIFLE));
+		assertTrue(restored.isGearUnlocked(GearCatalog.SHOULDER_TURRET));
+		assertEquals(2, restored.unlockedGearIds().size());
 	}
 
 	private static MissionResourceLedger resources(int scrapAlloy, int circuitry, int biomass) {

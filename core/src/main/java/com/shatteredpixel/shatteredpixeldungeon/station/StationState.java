@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.station;
 
+import com.shatteredpixel.shatteredpixeldungeon.gear.GearCatalog;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionExtractionResult;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceLedger;
 import com.shatteredpixel.shatteredpixeldungeon.missions.MissionResourceType;
@@ -28,8 +29,11 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 
 public final class StationState implements Bundlable {
@@ -38,10 +42,16 @@ public final class StationState implements Bundlable {
 	private static final String COMPLETED_PROJECTS = "completed_projects";
 	private static final String ACTIVE_PROJECTS = "active_projects";
 	private static final String ACTIVE_PROJECT_RUNS = "active_project_runs";
+	private static final String UNLOCKED_GEAR = "unlocked_gear";
 
 	private MissionResourceLedger resources = new MissionResourceLedger();
 	private final EnumSet<StationProjectId> completedProjects = EnumSet.noneOf(StationProjectId.class);
 	private final EnumMap<StationProjectId, Integer> activeProjectRuns = new EnumMap<>(StationProjectId.class);
+	private final LinkedHashSet<String> unlockedGearIds = new LinkedHashSet<>();
+
+	public StationState() {
+		unlockStarterGear();
+	}
 
 	public void applyExtractionResult(MissionExtractionResult result) {
 		Objects.requireNonNull(result, "result");
@@ -82,6 +92,18 @@ public final class StationState implements Bundlable {
 			}
 		}
 		return false;
+	}
+
+	public List<String> unlockedGearIds() {
+		return Collections.unmodifiableList(new ArrayList<>(unlockedGearIds));
+	}
+
+	public boolean isGearUnlocked(String gearId) {
+		return unlockedGearIds.contains(GearCatalog.byId(gearId).id());
+	}
+
+	public boolean unlockGear(String gearId) {
+		return unlockedGearIds.add(GearCatalog.byId(gearId).id());
 	}
 
 	public boolean canStartProject(StationProjectId id) {
@@ -151,6 +173,7 @@ public final class StationState implements Bundlable {
 		bundle.put(RESOURCES, resourcesBundle);
 		bundle.put(COMPLETED_PROJECTS, completedProjectNames());
 		storeActiveProjects(bundle);
+		bundle.put(UNLOCKED_GEAR, unlockedGearNames());
 	}
 
 	@Override
@@ -168,6 +191,7 @@ public final class StationState implements Bundlable {
 			}
 		}
 		restoreActiveProjects(bundle);
+		restoreGearUnlocks(bundle);
 	}
 
 	private boolean hasResourcesFor(MissionResourceLedger cost) {
@@ -227,5 +251,34 @@ public final class StationState implements Bundlable {
 				activeProjectRuns.put(id, runsRemaining[i]);
 			}
 		}
+	}
+
+	private String[] unlockedGearNames() {
+		String[] gearNames = new String[unlockedGearIds.size()];
+		int index = 0;
+		for (String gearId : unlockedGearIds) {
+			gearNames[index] = gearId;
+			index++;
+		}
+		return gearNames;
+	}
+
+	private void restoreGearUnlocks(Bundle bundle) {
+		unlockedGearIds.clear();
+		if (!bundle.contains(UNLOCKED_GEAR)) {
+			unlockStarterGear();
+			return;
+		}
+		String[] gearIds = bundle.getStringArray(UNLOCKED_GEAR);
+		if (gearIds != null) {
+			for (String gearId : gearIds) {
+				unlockGear(gearId);
+			}
+		}
+	}
+
+	private void unlockStarterGear() {
+		unlockGear(GearCatalog.MANUAL_PULSE_RIFLE);
+		unlockGear(GearCatalog.SHOULDER_TURRET);
 	}
 }
